@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Geist_Mono, Onest } from 'next/font/google';
+import { Bricolage_Grotesque, Geist_Mono, Manrope, Onest } from 'next/font/google';
 import { LANGS } from '@/data/content';
 import { SITE_URL } from '@/data/seo';
 import { resolveLang } from './lang';
@@ -8,12 +8,20 @@ import '../liquid.css';
 import '../transitions.css';
 import '../winter.css';
 
-const sans = Onest({ subsets: ['latin', 'latin-ext'], variable: '--font-onest', display: 'swap' });
+const sans = Onest({ subsets: ['latin', 'latin-ext', 'cyrillic'], variable: '--font-onest', display: 'swap' });
 const display = Bricolage_Grotesque({
   subsets: ['latin', 'latin-ext'],
   weight: ['500', '600', '700', '800'],
   variable: '--font-bricolage',
   display: 'swap',
+});
+// Bricolage Grotesque has no Cyrillic; Manrope (extra-bold geometric grotesque) is used for ru headings.
+const displayRu = Manrope({
+  subsets: ['cyrillic'],
+  weight: ['600', '700', '800'],
+  variable: '--font-display-ru',
+  display: 'swap',
+  preload: false,
 });
 const mono = Geist_Mono({
   subsets: ['latin', 'latin-ext'],
@@ -73,7 +81,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[[.
   return (
     <html
       lang={lang}
-      className={`dark ${sans.variable} ${display.variable} ${mono.variable}`}
+      className={`dark ${sans.variable} ${display.variable} ${displayRu.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

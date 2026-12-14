@@ -30,6 +30,7 @@
     touch-action: manipulation;
   }
 
+  :lang(ru) { --font-display: var(--font-display-ru), var(--font-onest), -apple-system, BlinkMacSystemFont, sans-serif; }
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }

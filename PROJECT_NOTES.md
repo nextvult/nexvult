@@ -89,6 +89,10 @@
 - **No-JS:** `<noscript>` ichidagi uslub motion'ning boshlang'ich `opacity:0`/siljishini bekor qiladi — JS'siz crawler'lar ham kontentni ko'radi; JS bilan ko'rinish o'zgarmagan.
 - `sitemap.xml` — 3 URL, har birida `xhtml:link` hreflang. `robots.txt` — `Host` qo'shildi. E2E test URL'ga asoslangan til almashinuvi uchun yangilandi.
 
+### 2026-12-14 — Kirill shriftlari va yakuniy tekshiruv
+- `layout.tsx`: Onest'ga `cyrillic` subset qo'shildi; Bricolage Grotesque kirillni qo'llamaydi, shuning uchun ru sarlavhalari uchun Manrope (`--font-display-ru`, `preload: false`) `:lang(ru)` orqali ulandi (`globals.css`). uz/en ko'rinishi o'zgarmagan.
+- Lighthouse (prod): / mobil 96/100/100/100 (LCP 1.1s, CLS 0, TBT 220ms), desktop 100; /ru mobil 92/100/100/100 (TBT 340ms), desktop 100. OG rasmlar (/og/uz|ru|en) 1200x630, kirill to'g'ri chiqadi.
+
 ## Ochiq masalalar (foydalanuvchi qarori kerak)
 - **Aloqa ma'lumotlari to'ldirilsin:** `SITE_CONTACT` (email, Telegram, Instagram, GitHub, LinkedIn) va `src/data/contact.ts` dagi `CONTACT_EXTRA` (telefon, manzil, ish vaqti) — bo'sh bo'lsa Aloqa bo'limi kam ma'lumotli ko'rinadi.
 - **Muhit o'zgaruvchilari** `.env.local` (yoki hosting paneli) da o'rnatilsin: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `NEXT_PUBLIC_SITE_URL`.
@@ -96,7 +100,7 @@
 - **OG preview rasmi** (1200×630) hali tayyorlanmagan.
 
 ## Joriy holat (2026-12-14)
-**Tayyor:** Next.js 16.5, uz/ru/en, fasllar tizimi (`?season=`), yangi header, QA tuzatishlari, mobil menyu scroll bugi tuzatilgan. `tsc --noEmit` va `npm run build` toza.
+**Tayyor:** SEO bajarildi (metadata, JSON-LD, sitemap, hreflang, OG, URL asosidagi til: /, /ru, /en). Repo: github.com/nextvult/nexvult. Hosting: Vercel (domen nexvult.uz). Next.js 16.5, uz/ru/en, fasllar tizimi (`?season=`), yangi header, QA tuzatishlari, mobil menyu scroll bugi tuzatilgan. `tsc --noEmit` va `npm run build` toza.
 
 **QA:** funksional — 120 PASS / 0 FAIL (1440x900 va 390x844). Qolgan past darajali masalalar (`docs/qa/final-*.md`): accessibility — dialog h3/h4 sarlavhalari (qabul qilingan), Legal yopish tugmasi 32px, inputlarga `autocomplete` yo'q, 404 sahifasi "404" kontrasti; responsiv — 1920 da tor konteyner, mavsumiy bezaklar (yoz nurlari, kuz/bahor barglari) header/footer bilan qisman ustma-ust, portfolio filtri 360 da o'ngga scroll bo'ladi (4-chip yarim ko'rinadi), 360 footer boshqaruvlari 2 qatorga o'raladi, CSP ataylab yo'q.
 

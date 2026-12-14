@@ -39,6 +39,7 @@ async function runViewport(browser, label, opts, ipSuffix) {
   await page.setViewport(opts);
   await page.setExtraHTTPHeaders({ 'x-forwarded-for': `10.9.${ipSuffix}.${Math.floor(Math.random() * 200) + 1}` });
   const problems = [];
+  page.on('error', (e) => console.log('PAGE CRASH', VP, e.message)); page.on('framenavigated', (f) => { if (f === page.mainFrame()) console.log('NAV', VP, f.url()); });
   page.on('console', (m) => { if (m.type() === 'error' && !/status of (400|422|502)/.test(m.text())) problems.push('console: ' + m.text().slice(0, 200)); });
   page.on('pageerror', (e) => problems.push('pageerror: ' + e.message.slice(0, 200)));
   page.on('requestfailed', (r) => problems.push('reqfailed: ' + r.url().slice(0, 120) + ' ' + (r.failure()?.errorText || '')));
@@ -587,7 +588,7 @@ async function notFoundUi(browser, opts, label) {
   await page.close();
 }
 
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
 try {
   await runViewport(browser, 'desktop 1440x900', { width: 1440, height: 900 }, 1);
   await notFoundUi(browser, { width: 1440, height: 900 }, 'desktop 1440x900');
