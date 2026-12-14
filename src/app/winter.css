@@ -62,3 +62,10 @@
   .winter-drip-drop { animation: none; opacity: 0; }
   .winter-glint { animation: none; opacity: 0.5; }
 }
+
+/* Phones: the drip/glint loops live inside the (backdrop-blurred) header and footer;
+   keep them static to avoid per-frame repaints there. */
+@media (pointer: coarse), (max-width: 767px) {
+  .winter-drip-drop { animation: none; opacity: 0; }
+  .winter-glint { animation: none; opacity: 0.5; }
+}

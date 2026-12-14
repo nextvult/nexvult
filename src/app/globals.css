@@ -275,3 +275,129 @@ html.theme-transition *::after {
   .card-arrow { transform: none; transition: opacity 150ms linear; }
   .group:hover .card-zoom { transform: none; }
 }
+
+/* Mobile swipe rows: horizontal snap carousel under md, normal grid above */
+.swipe-row {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.swipe-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Splash loader (see layout.tsx): N arch draws in, blade drops with a glint, wordmark rises */
+#nx-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #f6f7f4;
+  transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease;
+  animation: nx-loader-failsafe 0s linear 4s forwards;
+}
+.dark #nx-loader { background: #060806; }
+html[data-loaded] #nx-loader { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.04); }
+.nx-loader-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.nx-loader-logo { width: 84px; height: 72px; overflow: visible; }
+.nx-loader-arch {
+  fill: #0b0c0b;
+  fill-opacity: 0;
+  stroke: #0b0c0b;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: nx-arch-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    nx-arch-fill 0.3s ease 0.55s forwards;
+}
+.dark .nx-loader-arch { fill: #f3f3ee; stroke: #f3f3ee; }
+.nx-loader-blade {
+  fill: #8ce600;
+  opacity: 0;
+  transform: translate(22px, -26px);
+  animation: nx-blade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+}
+.dark .nx-loader-blade { fill: #b5ff1d; }
+.nx-loader-glint {
+  opacity: 0.55;
+  transform: translateY(-30px);
+  animation: nx-glint 1.6s ease-in-out 0.9s infinite;
+}
+.nx-loader-word {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+  color: #0b0c0b;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: nx-word-in 0.5s ease 0.65s forwards;
+}
+.dark .nx-loader-word { color: #f3f3ee; }
+.nx-loader-word > span { color: #69b500; }
+.dark .nx-loader-word > span { color: #b5ff1d; }
+@keyframes nx-arch-draw { to { stroke-dashoffset: 0; } }
+@keyframes nx-arch-fill { to { fill-opacity: 1; stroke-width: 0; } }
+@keyframes nx-blade-in { to { opacity: 1; transform: none; } }
+@keyframes nx-glint { 0% { transform: translateY(-30px); } 45%, 100% { transform: translateY(120px); } }
+@keyframes nx-word-in { to { opacity: 1; transform: none; } }
+@keyframes nx-loader-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .nx-loader-arch, .nx-loader-blade, .nx-loader-word { animation: none; opacity: 1; transform: none; fill-opacity: 1; stroke-width: 0; }
+  .nx-loader-glint { animation: none; opacity: 0; }
+}
+
+/* Route loading (loading.tsx) */
+.nx-route-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Phone performance ----------
+   Season canvases animate behind the page, so every backdrop-filter above them is re-blurred
+   on each frame. On touch / small screens: smaller blur radii for the Tailwind backdrop-blur
+   utilities (header, cards, modal scrims) and no blur on the many small glass buttons/chips
+   (they sit on near-solid page backgrounds, so the look barely changes). Desktop is untouched. */
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --blur-xl: 12px;
+    --blur-lg: 10px;
+    --blur-md: 6px;
+  }
+  .btn-glass, .icon-btn-glass, .chip-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Stop the splash loader's looping glint once it is hidden. */
+html[data-loaded] .nx-loader-glint { animation: none; }
+
+/* Accordion panels: CSS grid-rows transition (GPU-friendly, no JS height measuring) */
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+.acc-panel[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+.acc-inner { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .acc-panel { transition: none; } }
+
+/* Dialog panels receive programmatic focus on open; no ring on the panel itself */
+[role='dialog'] [tabindex='-1']:focus { outline: none; }
+
+/* Touch screens: no sticky :hover after a tap; clear press feedback instead */
+@media (hover: none) {
+  .btn-primary:hover { filter: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(60, 100, 0, 0.18), 0 8px 24px -6px rgba(0, 0, 0, 0.25); }
+  .btn-primary:hover::before { transform: none; }
+  .btn-glass:hover, .icon-btn-glass:hover { background: rgba(255, 255, 255, 0.55); border-color: rgba(11, 12, 11, 0.1); }
+  :where(.dark, .dark *) :is(.btn-glass, .icon-btn-glass):hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+  .btn-primary, .btn-glass, .icon-btn-glass, .chip-glass { transition-property: transform, background-color, border-color, color, opacity; transition-duration: 120ms; }
+  .btn-primary:active, .btn-glass:active, .icon-btn-glass:active, .chip-glass:active { transform: scale(0.96); }
+  .btn-primary:active { filter: brightness(0.95); }
+}
+@media (hover: none) and (prefers-reduced-motion: reduce) {
+  .btn-primary:active, .btn-glass:active, .icon-btn-glass:active, .chip-glass:active { transform: none; }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { runLoop, trackCanvasSize } from '../canvasFx';
 
 interface BackgroundProps {
   /** z-index of the fixed canvas. Default 1. */
@@ -61,7 +62,7 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
     mo.observe(root, { attributes: true, attributeFilter: ['class'] });
     const sprites = [sprite(0), sprite(1)];
 
-    let w = 0, h = 0, dpr = 1;
+    let w = 0, h = 0, dpr = 1, lite = false;
     const petals: Petal[] = [];
     const make = (initial: boolean): Petal => ({
       x: Math.random() * w,
@@ -76,24 +77,16 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
       flip: 0.6 + Math.random() * 1.2,
       v: Math.random() < 0.35 ? 1 : 0,
     });
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      const n = w < 768 ? 10 : 20;
+    const unsize = trackCanvasSize(canvas, { liteDpr: 1.5 }, (s) => {
+      ({ w, h, dpr, lite } = s);
+      const n = lite ? (w < 768 ? 8 : 12) : 20;
       if (petals.length > n) petals.length = n;
       while (petals.length < n) petals.push(make(true));
-    };
-    resize();
-    window.addEventListener('resize', resize);
+    });
 
-    let raf = 0, last = 0, t = 0;
-    const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
-      last = now; t += dt;
+    let t = 0;
+    const stopLoop = runLoop((dt) => {
+      t += dt;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const base = dark ? 0.85 : 0.95;
@@ -111,19 +104,12 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
         ctx.drawImage(sprites[p.v], -p.s / 2, -p.s / 2, p.s, p.s);
       }
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(frame);
-    };
-    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    const vis = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', vis);
-    if (!document.hidden) start();
+    }, () => lite);
 
     return () => {
-      stop();
+      stopLoop();
+      unsize();
       mo.disconnect();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', vis);
     };
   }, [reduced]);
 

@@ -13,3 +13,8 @@
 @media (prefers-reduced-motion: reduce) {
   .summer-sheen, .summer-glint, .summer-rays { animation: none !important; }
 }
+/* Phones: keep the header sparkles static (they sit on the backdrop-blurred header). */
+@media (pointer: coarse), (max-width: 767px) {
+  .summer-sheen { animation: none; opacity: .8; }
+  .summer-rays { animation: none; }
+}

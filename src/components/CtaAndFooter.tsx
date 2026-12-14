@@ -33,13 +33,13 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
   return (
     <>
       {/* Section 9: Typography Footer */}
-      <footer className="px-3 sm:px-6 pt-0 pb-28 sm:pb-10">
+      <footer className="px-3 sm:px-6 pt-0 pb-[max(24px,env(safe-area-inset-bottom))] sm:pb-10">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mx-auto max-w-[1360px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#080B07] text-[#F3F3EE] shadow-[0_24px_60px_-24px_rgba(11,12,11,0.45)] dark:shadow-none px-5 pt-8 pb-5 min-[400px]:px-6 sm:px-12 sm:pt-12 sm:pb-7"
+          className="relative mx-auto max-w-[1360px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#080B07] text-[#F3F3EE] shadow-[0_24px_60px_-24px_rgba(11,12,11,0.45)] dark:shadow-none px-5 pt-7 pb-4 min-[400px]:px-6 sm:px-12 sm:pt-12 sm:pb-7"
         >
           {/* SEASON SLOT: footer card decoration (icicles on top, snow mounds at the bottom) */}
           <SeasonFooterAccent />
@@ -59,17 +59,16 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
 
           <div className="relative z-10">
             {/* Wordmark + tagline */}
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8 pb-8 sm:pb-10">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8 pb-6 sm:pb-10">
               <a
                 href="#home"
                 aria-label={footerCopy.homeLabel}
-                className="font-display font-bold uppercase leading-[0.9] tracking-[-0.055em] text-[#F3F3EE] select-none"
-                style={{ fontSize: 'clamp(52px, 16.5vw, 225px)' }}
+                className="font-display font-bold uppercase leading-[0.9] tracking-[-0.055em] text-[#F3F3EE] select-none text-[clamp(52px,16.5vw,170px)] lg:text-[clamp(120px,13.5vw,225px)]"
               >
                 NEX<span className="text-[#B5FF1D]">V</span>ULT
               </a>
-              <div className="flex items-start gap-4 sm:max-w-[240px] sm:pt-3 shrink-0">
-                <p className="text-sm leading-relaxed text-[#A4AB9F] max-w-[220px]">
+              <div className="flex items-start gap-4 lg:max-w-[240px] lg:pt-3 shrink-0">
+                <p className="text-[13px] sm:text-sm leading-relaxed text-[#A4AB9F] max-w-[220px] sm:max-lg:max-w-sm">
                   {footerCopy.tagline}
                 </p>
                 <button
@@ -88,7 +87,7 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
             {/* Nav links */}
             <nav
               aria-label={footerCopy.navLabel}
-              className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-8 py-5 sm:py-6 text-sm text-[#D5DAD0]"
+              className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-4 sm:gap-x-8 py-3 sm:py-6 text-sm text-[#D5DAD0]"
             >
               {(['home', 'services', 'portfolio', 'about', 'process', 'faq', 'contact'] as const).map((k) => (
                 <a
@@ -104,8 +103,8 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
             <div className="h-px bg-white/[0.1]" />
 
             {/* Bottom row */}
-            <div className="pt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between text-xs text-[#8E968C]">
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-5">
+            <div className="pt-4 sm:pt-5 flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between text-xs text-[#8E968C]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-0 sm:flex-nowrap sm:gap-5">
                 <span>{footerCopy.copyright}</span>
                 <div className="flex items-center gap-4">
                   <button

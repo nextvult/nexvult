@@ -28,7 +28,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
       {/* Section 6: Why Choose Us + Interactive Isometric Glass Architecture */}
       <section id="about" className="relative py-14 sm:py-24 border-t border-black/[0.06] dark:border-white/[0.06]">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-12 lg:gap-8 items-center">
             {/* Left Intro */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -45,7 +45,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
               </div>
 
               <h2
-                className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] text-[#0B0C0B] dark:text-[#F4F6F1] mb-5"
+                className="font-display text-[26px] sm:text-4xl lg:text-[34px] xl:text-[42px] font-semibold tracking-tight leading-[1.12] text-[#0B0C0B] dark:text-[#F4F6F1] mb-3 sm:mb-5"
                 style={{ textWrap: 'balance' }}
               >
                 {partnerCopy.title}{' '}
@@ -54,7 +54,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                 </span>
               </h2>
 
-              <p className="text-base leading-relaxed text-[#525850] dark:text-[#98A096] mb-8">
+              <p className="text-base leading-relaxed text-[#525850] dark:text-[#98A096] mb-5 sm:mb-8">
                 {partnerCopy.subtitle}
               </p>
 
@@ -69,8 +69,8 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
             </motion.div>
 
             {/* Center Interactive 3D Isometric Glass Layers */}
-            <div className="lg:col-span-4 flex flex-col items-center justify-center py-6">
-              <div className="relative w-[240px] h-[250px] sm:w-[320px] sm:h-[300px] origin-center scale-[0.85] min-[400px]:scale-100 flex items-center justify-center select-none">
+            <div className="lg:col-span-4 flex flex-col items-center justify-center py-0 sm:py-6">
+              <div className="relative w-[240px] h-[220px] sm:w-[320px] sm:h-[300px] origin-center scale-[0.8] sm:scale-100 lg:scale-[0.88] xl:scale-100 flex items-center justify-center select-none">
                 {/* 4 Stacked Isometric Plates */}
                 <div className="relative w-44 h-56 flex items-center justify-center">
                   {[0, 1, 2, 3].map((layerIdx) => {
@@ -104,8 +104,8 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                             isActive
                               ? 'bg-gradient-to-br from-[#C5FF45] via-[#A9F518] to-[#74CC00] border-[#ECFFBA] shadow-[0_18px_40px_rgba(0,0,0,0.25)]'
                               : isDark
-                                ? 'bg-gradient-to-br from-white/[0.12] to-white/[0.03] border-white/[0.16] shadow-[0_14px_30px_rgba(0,0,0,0.45)] backdrop-blur-md hover:border-[#B5FF1D]/50'
-                                : 'bg-gradient-to-br from-white/90 to-[#E7ECE2]/85 border-black/[0.14] shadow-[0_14px_30px_rgba(0,0,0,0.08)] backdrop-blur-md hover:border-[#68B800]/50'
+                                ? 'bg-gradient-to-br from-white/[0.12] to-white/[0.03] border-white/[0.16] shadow-[0_14px_30px_rgba(0,0,0,0.45)] sm:backdrop-blur-md hover:border-[#B5FF1D]/50'
+                                : 'bg-gradient-to-br from-white/90 to-[#E7ECE2]/85 border-black/[0.14] shadow-[0_14px_30px_rgba(0,0,0,0.08)] sm:backdrop-blur-md hover:border-[#68B800]/50'
                           }`}
                         />
                       </motion.button>
@@ -120,7 +120,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
             </div>
 
             {/* Right Interactive Pillars */}
-            <div className="lg:col-span-4 flex flex-col gap-3">
+            <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3">
               {partnerCopy.pillars.map((pillar, idx) => {
                 const isActive = activeLayer === idx;
                 return (
@@ -138,13 +138,13 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                       delay: idx * 0.05,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className={`w-full text-left p-4 rounded-2xl border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8F518] ${
+                    className={`w-full h-full text-left p-3.5 sm:p-4 rounded-2xl border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8F518] ${
                       isActive
                         ? 'bg-white dark:bg-[#11150F] border-[#78CC00]/55 dark:border-[#B5FF1D]/45'
-                        : 'bg-transparent border-transparent'
+                        : 'bg-white/40 dark:bg-white/[0.02] border-black/[0.06] dark:border-white/[0.06] lg:bg-transparent lg:dark:bg-transparent lg:border-transparent lg:dark:border-transparent'
                     }`}
                   >
-                    <div className="flex items-start gap-3.5">
+                    <div className="flex flex-col sm:flex-row items-start gap-2 sm:gap-3.5">
                       <CheckCircle2
                         className={`w-5 h-5 mt-0.5 shrink-0 transition-colors ${
                           isActive
@@ -153,7 +153,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                         }`}
                       />
                       <div>
-                        <h3 className="font-display text-base font-semibold text-[#0B0C0B] dark:text-[#F4F6F1] mb-1">
+                        <h3 className="font-display text-sm sm:text-base font-semibold leading-snug text-[#0B0C0B] dark:text-[#F4F6F1] mb-1">
                           {pillar.title}
                         </h3>
                         <p className="text-xs leading-relaxed text-[#5A6058] dark:text-[#8E968C]">
@@ -189,7 +189,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="swipe-row -mx-5 px-5 flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:overflow-visible">
             {processCopy.steps.map((step, idx) => (
               <motion.div
                 key={step.num}
@@ -201,7 +201,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                   delay: idx * 0.05,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="p-6 rounded-2xl border border-black/[0.07] dark:border-white/[0.07] bg-white/70 dark:bg-[#0B0E0A] flex flex-col justify-between gap-4"
+                className="shrink-0 w-[78%] snap-start sm:w-auto p-5 sm:p-6 rounded-2xl border border-black/[0.07] dark:border-white/[0.07] bg-white/70 dark:bg-[#0B0E0A] flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs mb-4">

@@ -23,6 +23,7 @@ const SKIP: Record<Lang, string> = { uz: 'Asosiy kontentga o‘tish', ru: 'Пе�
 
 // Survives App remounts caused by client-side language navigation (not used during hydration).
 let lastIsDark: boolean | null = null;
+let lastActiveSection = 'home';
 
 // A pending language switch: resolved once the new language has committed to the DOM,
 // so the View Transition snapshots the old and the new page.
@@ -31,7 +32,7 @@ let pendingLangSwap: { lang: Lang; done: () => void } | null = null;
 export default function App({ lang }: { lang: Lang }) {
   const router = useRouter();
   const [isDark, setIsDark] = useState(() => lastIsDark ?? true);
-  const [activeSection, setActiveSection] = useState('home');
+  const [activeSection, setActiveSection] = useState(() => lastActiveSection);
 
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
@@ -113,7 +114,7 @@ export default function App({ lang }: { lang: Lang }) {
         const vt = document.startViewTransition(
           () =>
             new Promise<void>((resolve) => {
-              const timer = window.setTimeout(resolve, 2000); // never freeze the page on a slow network
+              const timer = window.setTimeout(resolve, 900); // never freeze the page on a slow network
               pendingLangSwap = {
                 lang: next,
                 done: () => {
@@ -180,6 +181,7 @@ export default function App({ lang }: { lang: Lang }) {
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
+              lastActiveSection = id;
               setActiveSection(id);
             }
           });
@@ -239,7 +241,7 @@ export default function App({ lang }: { lang: Lang }) {
 
         <main id="main" className="relative z-10">
           {/* Section 1: Hero */}
-          <section id="home" className="relative pt-10 pb-2 sm:pt-16 sm:pb-4 lg:pt-16 lg:pb-0">
+          <section id="home" className="relative pt-6 pb-0 sm:pt-16 sm:pb-4 lg:pt-16 lg:pb-0">
             <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-10 lg:gap-8 items-center">
                 {/* Left Hero Copy */}
@@ -248,7 +250,7 @@ export default function App({ lang }: { lang: Lang }) {
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex items-center gap-3 mb-6"
+                    className="flex items-center gap-3 mb-4 sm:mb-6"
                   >
                     <span className="w-6 h-[2px] bg-[#69B500] dark:bg-[#B5FF1D]" aria-hidden="true" />
                     <span className="text-xs font-semibold tracking-wide text-[#3A7000] dark:text-[#B5FF1D]">
@@ -260,7 +262,7 @@ export default function App({ lang }: { lang: Lang }) {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-                    className="font-display font-semibold tracking-tight leading-[1.06] text-[clamp(2.3rem,4.2vw,3.9rem)] text-[#0B0C0B] dark:text-[#F4F6F1] mb-6"
+                    className="font-display font-semibold tracking-tight leading-[1.06] text-[clamp(1.85rem,9vw,2.3rem)] sm:text-[clamp(2.3rem,4.2vw,3.9rem)] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4 sm:mb-6"
                     style={{ textWrap: 'balance' }}
                   >
                     {copy.hero.titleLine1}
@@ -274,7 +276,7 @@ export default function App({ lang }: { lang: Lang }) {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                    className="text-base sm:text-lg leading-relaxed text-[#4D534B] dark:text-[#98A096] max-w-xl mb-9"
+                    className="text-[15px] sm:text-lg leading-relaxed text-[#4D534B] dark:text-[#98A096] max-w-xl mb-6 sm:mb-9"
                   >
                     {copy.hero.subtitle}
                   </motion.p>
@@ -283,25 +285,25 @@ export default function App({ lang }: { lang: Lang }) {
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap items-stretch min-[420px]:items-center gap-3 sm:gap-4"
+                    className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
                   >
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => openInquiryWithService()}
-                      className="btn-primary btn-liquid inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm whitespace-nowrap shrink-0"
+                      className="btn-primary btn-liquid inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-6 py-3 sm:py-3.5 min-h-[48px] text-[13px] sm:text-sm leading-tight text-center sm:whitespace-nowrap shrink-0"
                     >
                       <span>{copy.hero.primaryCta}</span>
-                      <ArrowUpRight className="w-4 h-4" />
+                      <ArrowUpRight className="w-4 h-4 shrink-0" />
                     </motion.button>
 
                     <button
                       type="button"
                       onClick={() => setShowcaseOpen(true)}
-                      className="btn-glass btn-liquid group inline-flex items-center justify-center min-[420px]:justify-start gap-3 pl-2.5 pr-5 py-2 text-sm whitespace-nowrap shrink-0"
+                      className="btn-glass btn-liquid group inline-flex items-center justify-center sm:justify-start gap-2 sm:gap-3 pl-2 pr-3 sm:pl-2.5 sm:pr-5 py-2 min-h-[48px] text-[13px] sm:text-sm leading-tight text-left sm:whitespace-nowrap shrink-0"
                     >
-                      <span className="w-8 h-8 rounded-full bg-[#B5FF1D]/20 text-[#3A7000] dark:text-[#B5FF1D] flex items-center justify-center">
+                      <span className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-[#B5FF1D]/20 text-[#3A7000] dark:text-[#B5FF1D] flex items-center justify-center">
                         <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                       </span>
                       <span>{copy.hero.secondaryCta}</span>

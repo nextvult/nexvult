@@ -52,7 +52,7 @@ export function ContactSection({ lang, onStartProject }: { lang: Lang; onStartPr
   return (
     <section id="contact" className="relative py-14 sm:py-24">
       <div className="container mx-auto max-w-[1240px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -65,7 +65,7 @@ export function ContactSection({ lang, onStartProject }: { lang: Lang; onStartPr
               <span className="text-xs font-semibold tracking-wide text-[#3A7000] dark:text-[#B5FF1D]">{c.kicker}</span>
             </div>
             <h2
-              className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4"
+              className="font-display text-[26px] sm:text-4xl lg:text-[38px] xl:text-[42px] font-semibold tracking-tight leading-[1.12] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4"
               style={{ textWrap: 'balance' }}
             >
               {c.title} <span className="text-[#3A7000] dark:text-[#B5FF1D]">{c.titleAccent}</span>
@@ -90,14 +90,14 @@ export function ContactSection({ lang, onStartProject }: { lang: Lang; onStartPr
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.45, delay: 0.05, ease }}
-            className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 content-start"
+            className="lg:col-span-7 grid grid-cols-2 gap-3 sm:gap-4 min-w-0 content-start"
           >
             {tg && (
               <a
                 href={tgHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${cardBase} sm:col-span-2 gap-6`}
+                className={`${cardBase} col-span-2 gap-6`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className={iconBox}>
@@ -114,7 +114,7 @@ export function ContactSection({ lang, onStartProject }: { lang: Lang; onStartPr
             )}
 
             {email && (
-              <div className="relative min-w-0">
+              <div className="relative min-w-0 col-span-2 sm:col-span-1">
                 <a
                   href={`mailto:${email}`}
                   className={`${cardBase} h-full gap-5 pr-16`}
@@ -151,7 +151,7 @@ export function ContactSection({ lang, onStartProject }: { lang: Lang; onStartPr
             {phone && (
               <a
                 href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-                className={`${cardBase} gap-5`}
+                className={`${cardBase} col-span-2 sm:col-span-1 gap-5`}
               >
                 <span className={iconBox}>
                   <Phone className="w-5 h-5" aria-hidden="true" />
@@ -167,7 +167,7 @@ export function ContactSection({ lang, onStartProject }: { lang: Lang; onStartPr
             {info.map(({ icon: Icon, label, value }) => (
               <div
                 key={label}
-                className="flex items-center gap-4 rounded-2xl border border-dashed border-black/[0.1] dark:border-white/[0.1] p-5 min-w-0"
+                className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 rounded-2xl border border-dashed border-black/[0.1] dark:border-white/[0.1] p-4 sm:p-5 min-w-0"
               >
                 <span className={iconBox}>
                   <Icon className="w-5 h-5" aria-hidden="true" />

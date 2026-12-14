@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { runLoop, trackCanvasSize } from '../canvasFx';
 import './summer.css';
 
 interface BackgroundProps {
@@ -51,7 +52,7 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
     mo.observe(root, { attributes: true, attributeFilter: ['class'] });
     const sp = { dark: sprite('255,205,130'), light: sprite('232,176,92') };
 
-    let w = 0, h = 0, dpr = 1;
+    let w = 0, h = 0, dpr = 1, lite = false;
     const motes: Mote[] = [];
     const make = (): Mote => ({
       x: Math.random() * w, y: Math.random() * h,
@@ -61,22 +62,17 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
       ph: Math.random() * 6.28, sp: 0.12 + Math.random() * 0.3,
       px: Math.random() * 6.28, py: Math.random() * 6.28,
     });
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
-      const n = w < 768 ? 12 : 25;
+    // Soft radial glow sprites: DPR 1 is visually identical on phones.
+    const unsize = trackCanvasSize(canvas, { liteDpr: 1 }, (s) => {
+      ({ w, h, dpr, lite } = s);
+      const n = lite ? (w < 768 ? 10 : 16) : 25;
       if (motes.length > n) motes.length = n;
       while (motes.length < n) motes.push(make());
-    };
-    resize();
-    window.addEventListener('resize', resize);
+    });
 
-    let raf = 0, last = 0, t = 0;
-    const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
-      last = now; t += dt;
+    let t = 0;
+    const stopLoop = runLoop((dt) => {
+      t += dt;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const s = dark ? sp.dark : sp.light;
@@ -93,18 +89,12 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
         ctx.drawImage(s, m.x - d / 2, m.y - d / 2, d, d);
       }
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(frame);
-    };
-    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    const vis = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', vis);
-    if (!document.hidden) start();
+    }, () => lite);
 
     return () => {
-      stop(); mo.disconnect();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', vis);
+      stopLoop();
+      unsize();
+      mo.disconnect();
     };
   }, [reduced]);
 

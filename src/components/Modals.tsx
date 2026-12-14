@@ -40,8 +40,9 @@ function useDialogFocus(active: boolean, ref: React.RefObject<HTMLDivElement | n
     const selector =
       'a[href], button:not([disabled]), input:not([tabindex="-1"]), textarea, select, [tabindex]:not([tabindex="-1"])';
     const t = window.setTimeout(() => {
-      const first = ref.current?.querySelector<HTMLElement>(selector);
-      (first ?? ref.current)?.focus({ preventScroll: true });
+      // Focus the dialog itself (tabIndex=-1): screen readers announce it, Tab goes to the first
+      // control, and no focus ring flashes on the close button when opened by tap/click.
+      ref.current?.focus({ preventScroll: true });
     }, 30);
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || !ref.current) return;
@@ -51,7 +52,10 @@ function useDialogFocus(active: boolean, ref: React.RefObject<HTMLDivElement | n
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (document.activeElement === ref.current) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -205,7 +209,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 sm:bg-black/70 sm:backdrop-blur-md"
           onClick={handleResetAndClose}
           role="dialog"
           aria-modal="true"
@@ -219,18 +223,19 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
             ref={panelRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            data-lenis-prevent className="w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#0D100C] overscroll-contain p-6 sm:p-8 shadow-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto"
+            data-lenis-prevent className="w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#0D100C] overscroll-contain px-5 pt-4 pb-5 sm:p-8 shadow-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto"
           >
-            <div className="flex items-start justify-between gap-4 mb-6">
+            <div aria-hidden="true" className="sm:hidden mx-auto -mt-1 mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" />
+            <div className="flex items-start justify-between gap-4 mb-4 sm:mb-6">
               <div>
                 <h3
                   id={titleId}
-                  className="font-display text-xl sm:text-2xl font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]"
+                  className="font-display text-lg sm:text-2xl font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]"
                 >
                   {submitted ? copy.successTitle : copy.projectTitle}
                 </h3>
                 {!submitted && (
-                  <p className="text-sm text-[#5A6058] dark:text-[#8E968C] mt-1">
+                  <p className="text-[13px] sm:text-sm text-[#5A6058] dark:text-[#8E968C] mt-1">
                     {copy.projectSubtitle}
                   </p>
                 )}
@@ -262,7 +267,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-3.5 sm:space-y-4">
                 {/* Honeypot (hidden from people, bots fill it) */}
                 <input
                   ref={honeypotRef}
@@ -274,7 +279,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                   className="absolute -left-[9999px] w-px h-px opacity-0"
                 />
                 <p className="text-xs text-[#525850] dark:text-[#98A096]">{L.requiredHint[lang]}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                   <div>
                     <label
                       htmlFor="inq-name"
@@ -335,7 +340,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                   <span className="block text-xs font-medium text-[#4D534B] dark:text-[#A4ABA2] mb-1.5">
                     {copy.serviceLabel}
                   </span>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                     {services.map((s) => {
                       const active = serviceId === s.id;
                       return (
@@ -344,7 +349,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setServiceId(s.id)}
-                          className="chip-glass px-3 py-1.5 rounded-full text-xs"
+                          className="chip-glass px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 !rounded-xl sm:!rounded-full text-xs text-left sm:text-center leading-tight"
                         >
                           {s.title}
                         </button>
@@ -366,7 +371,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setBudget(b)}
-                          className="chip-glass px-3 py-1.5 rounded-full text-xs text-left !rounded-xl"
+                          className="chip-glass px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-full text-xs text-left leading-tight !rounded-xl"
                         >
                           {b}
                         </button>
@@ -407,11 +412,11 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                   </p>
                 )}
 
-                <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-2">
+                <div className="sticky bottom-0 z-10 -mx-5 -mb-5 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#0D100C] flex flex-row items-stretch gap-2.5 sm:static sm:mx-0 sm:mb-0 sm:px-0 sm:pb-0 sm:pt-2 sm:border-0 sm:bg-transparent sm:dark:bg-transparent sm:items-center sm:justify-end sm:gap-3">
                   <button
                     type="button"
                     onClick={handleResetAndClose}
-                    className="btn-glass px-4 py-2.5 text-xs"
+                    className="btn-glass shrink-0 px-4 py-3 sm:py-2.5 text-[13px] sm:text-xs"
                   >
                     {copy.cancel}
                   </button>
@@ -419,7 +424,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                     type="submit"
                     disabled={sending}
                     aria-busy={sending}
-                    className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 text-sm sm:text-xs disabled:cursor-wait"
+                    className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 text-sm sm:text-xs disabled:cursor-wait"
                   >
                     <span>{copy.submit}</span>
                     {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpRight className="w-4 h-4" />}
@@ -472,7 +477,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 sm:bg-black/75 sm:backdrop-blur-md"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -513,7 +518,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
               </button>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-6">
+            <div className="px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8 space-y-4 sm:space-y-6">
               <div>
                 <div className="flex items-center gap-2 text-xs text-[#646B62] dark:text-[#8E968C] mb-1.5">
                   <span>{project.categoryLabel}</span>
@@ -522,7 +527,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     {copy.conceptBadge}
                   </span>
                 </div>
-                <h3 id={titleId} className="font-display text-2xl font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
+                <h3 id={titleId} className="font-display text-xl sm:text-2xl font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
                   {project.title}
                 </h3>
               </div>
@@ -531,7 +536,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 <h4 className="text-xs font-semibold text-[#646B62] dark:text-[#8E968C] mb-2.5">
                   {copy.resultsLabel}
                 </h4>
-                <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
                   {project.results.map((r) => (
                     <li key={r} className="flex items-start gap-2 text-sm text-[#2C312B] dark:text-[#D5DBD3]">
                       <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#5CA300] dark:bg-[#B5FF1D] shrink-0" aria-hidden="true" />
@@ -541,7 +546,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 </ul>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 <div>
                   <h4 className="text-xs font-semibold text-[#646B62] dark:text-[#8E968C] mb-1.5">
                     {copy.challengeLabel}
@@ -560,7 +565,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-black/[0.07] dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="pt-4 border-t border-black/[0.07] dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="text-xs text-[#5A6058] dark:text-[#8E968C]">
                   {project.stack.join(' · ')}
                 </div>
@@ -570,7 +575,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                     onClose();
                     onBuildSimilar();
                   }}
-                  className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs whitespace-nowrap shrink-0"
+                  className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 text-sm sm:text-xs whitespace-nowrap shrink-0"
                 >
                   <span>{copy.startSimilarCta}</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -630,7 +635,7 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 sm:bg-black/75 sm:backdrop-blur-md"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -644,11 +649,12 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
             ref={panelRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            data-lenis-prevent className="w-full max-w-3xl rounded-t-3xl sm:rounded-3xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#0D100C] overscroll-contain p-6 sm:p-8 shadow-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto"
+            data-lenis-prevent className="w-full max-w-3xl rounded-t-3xl sm:rounded-3xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#0D100C] overscroll-contain px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8 shadow-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto"
           >
-            <div className="flex items-start justify-between gap-4 mb-5">
+            <div aria-hidden="true" className="sm:hidden mx-auto -mt-1 mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" />
+            <div className="flex items-start justify-between gap-4 mb-4 sm:mb-5">
               <div>
-                <h3 id={titleId} className="font-display text-xl sm:text-2xl font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
+                <h3 id={titleId} className="font-display text-lg sm:text-2xl font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
                   {title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#5A6058] dark:text-[#8E968C] mt-1">
@@ -665,14 +671,14 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2 mb-5">
+            <div className="swipe-row -mx-5 px-5 flex gap-2 overflow-x-auto mb-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible sm:mb-5">
               {projects.map((p, idx) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   aria-pressed={activeIndex === idx}
-                  className="chip-glass px-3 py-1.5 rounded-full text-xs"
+                  className="chip-glass shrink-0 whitespace-nowrap px-3 py-2 sm:py-1.5 rounded-full text-xs"
                 >
                   {p.categoryLabel}
                 </button>
@@ -687,7 +693,7 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#0A0C0A] mb-5">
+                <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#0A0C0A] mb-4 sm:mb-5">
                   <Image
                     src={current.image}
                     alt={current.title}
@@ -697,9 +703,9 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
                   />
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div>
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-[11px] font-medium text-[#3A7000] dark:text-[#B5FF1D]">
                         {conceptBadge}
                       </span>
@@ -717,7 +723,7 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
                       onClose();
                       onStartProject();
                     }}
-                    className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs whitespace-nowrap shrink-0"
+                    className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 text-sm sm:text-xs whitespace-nowrap shrink-0"
                   >
                     <span>{ctaLabel}</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -758,7 +764,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, lang, onClose }) =
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 sm:bg-black/70 sm:backdrop-blur-md"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -771,17 +777,18 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, lang, onClose }) =
             ref={panelRef}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            data-lenis-prevent className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#0D100C] overscroll-contain p-6 sm:p-7 shadow-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto"
+            data-lenis-prevent className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-black/10 dark:border-white/12 bg-white dark:bg-[#0D100C] overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-7 shadow-2xl max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 id={titleId} className="font-display text-lg font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
+            <div aria-hidden="true" className="sm:hidden mx-auto -mt-1 mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" />
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <h3 id={titleId} className="font-display text-base sm:text-lg font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
                 {type === 'privacy' ? L.privacyTitle[lang] : L.termsTitle[lang]}
               </h3>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={L.close[lang]}
-                className="icon-btn-glass w-9 h-9 rounded-full"
+                className="icon-btn-glass w-9 h-9 rounded-full shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

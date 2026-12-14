@@ -26,6 +26,9 @@ export const HeroSculpture: React.FC<HeroSculptureProps> = ({ isDark }) => {
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Tilt follows a mouse/pen only: on touch, pointermove fires while the finger scrolls the
+    // page and would keep the spring (and the drop-shadowed emblem's repaint) running.
+    if (e.pointerType === 'touch') return;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = (e.clientX - rect.left) / rect.width - 0.5;
@@ -44,7 +47,7 @@ export const HeroSculpture: React.FC<HeroSculptureProps> = ({ isDark }) => {
       ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative w-full h-[280px] sm:h-[420px] lg:h-[500px] flex items-center justify-center select-none [perspective:1100px]"
+      className="relative w-full h-[280px] sm:h-[420px] lg:h-[440px] xl:h-[500px] flex items-center justify-center select-none [perspective:1100px]"
       aria-hidden="true"
     >
       {/* Ambient Radial Aura */}

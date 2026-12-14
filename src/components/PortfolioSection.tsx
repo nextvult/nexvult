@@ -28,7 +28,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
   return (
     <section id="portfolio" className="relative py-14 sm:py-24">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-8 items-end mb-6 sm:mb-12">
           {/* Left Header */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -45,7 +45,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             </div>
 
             <h2
-              className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.12] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4"
+              className="font-display text-[26px] sm:text-4xl lg:text-[38px] xl:text-[42px] font-semibold tracking-tight leading-[1.12] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4"
               style={{ textWrap: 'balance' }}
             >
               {copy.title}{' '}
@@ -85,7 +85,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             <button
               type="button"
               onClick={onStartProject}
-              className="btn-glass inline-flex items-center gap-2 px-4 py-2.5 text-xs whitespace-nowrap shrink-0"
+              className="btn-glass inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs whitespace-nowrap shrink-0"
             >
               <span>{copy.viewAll}</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#3A7000] dark:text-[#B5FF1D]" />
@@ -99,9 +99,9 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className={`grid grid-cols-1 gap-6 ${
+          className={`swipe-row -mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:gap-5 xl:gap-6 md:overflow-visible ${
             visibleProjects.length === 1
-              ? 'md:grid-cols-1 max-w-2xl'
+              ? 'md:grid-cols-1 md:max-w-2xl'
               : visibleProjects.length === 2
                 ? 'md:grid-cols-2'
                 : visibleProjects.length === 3
@@ -122,7 +122,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                   delay: Math.min(idx, 4) * 0.05,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="group relative flex flex-col rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white/80 dark:bg-[#0B0E0A] overflow-hidden cursor-pointer transition-colors hover:border-[#5CA300]/40 dark:hover:border-[#B5FF1D]/30 focus-within:ring-2 focus-within:ring-[#3A7000] dark:focus-within:ring-[#A8F518]"
+                className="group relative flex flex-col shrink-0 w-[82%] min-[480px]:w-[60%] snap-start md:w-auto md:shrink rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white/80 dark:bg-[#0B0E0A] overflow-hidden cursor-pointer transition-colors hover:border-[#5CA300]/40 dark:hover:border-[#B5FF1D]/30 focus-within:ring-2 focus-within:ring-[#3A7000] dark:focus-within:ring-[#A8F518]"
               >
                 {/* 4:3 Showcase Render */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0D100C]">
@@ -131,7 +131,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                       src={project.image}
                       alt={project.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 300px"
+                      sizes="(max-width: 768px) 82vw, (max-width: 1024px) 50vw, 300px"
                       onError={() =>
                         setFailedImages((prev) => ({ ...prev, [project.id]: true }))
                       }
@@ -152,7 +152,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 </div>
 
                 {/* Card Copy & Unboxed Metadata */}
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3 sm:gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#646B62] dark:text-[#8E968C] mb-2">
                       <span>{project.categoryLabel}</span>

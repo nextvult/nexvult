@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { runLoop, trackCanvasSize } from '../canvasFx';
 import { COLORS, LEAF_PATH, LEAF_VEIN, type LeafColor, type LeafKind } from './shapes';
 
 interface BackgroundProps {
@@ -63,7 +64,7 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
     const sprites: HTMLCanvasElement[] = [];
     KINDS.forEach((k) => TONES.forEach((t) => sprites.push(sprite(k, t))));
 
-    let w = 0, h = 0, dpr = 1;
+    let w = 0, h = 0, dpr = 1, lite = false;
     const pieces: Piece[] = [];
     const make = (initial: boolean): Piece => {
       const d = Math.random();
@@ -82,24 +83,16 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
         sprite: Math.floor(Math.random() * sprites.length),
       };
     };
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      const n = w < 768 ? 8 : 16;
+    const unsize = trackCanvasSize(canvas, { liteDpr: 1.5 }, (s) => {
+      ({ w, h, dpr, lite } = s);
+      const n = lite ? (w < 768 ? 6 : 10) : 16;
       if (pieces.length > n) pieces.length = n;
       while (pieces.length < n) pieces.push(make(true));
-    };
-    resize();
-    window.addEventListener('resize', resize);
+    });
 
-    let raf = 0, last = 0, t = 0;
-    const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
-      last = now; t += dt;
+    let t = 0;
+    const stopLoop = runLoop((dt) => {
+      t += dt;
       // Clear in CSS units under the DPR transform (the previous frame ended with identity).
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
@@ -124,19 +117,12 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
       }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(frame);
-    };
-    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    const vis = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', vis);
-    if (!document.hidden) start();
+    }, () => lite);
 
     return () => {
-      stop();
+      stopLoop();
+      unsize();
       mo.disconnect();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', vis);
     };
   }, [reduced]);
 

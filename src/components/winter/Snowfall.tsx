@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { runLoop, trackCanvasSize } from '../seasons/canvasFx';
 
 interface SnowfallProps {
-  /** Flake count override. Default ~60 desktop / ~25 mobile (<768px). */
+  /** Flake count override. Default ~60 desktop / ~18 phones (touch or <768px). */
   count?: number;
   /**
    * z-index of the fixed canvas. Default 1: above page/section backgrounds,
@@ -60,7 +61,7 @@ export function Snowfall({ count, zIndex = 1, className = '' }: SnowfallProps) {
     const mo = new MutationObserver(() => { dark = root.classList.contains('dark'); });
     mo.observe(root, { attributes: true, attributeFilter: ['class'] });
 
-    let w = 0, h = 0, dpr = 1;
+    let w = 0, h = 0, dpr = 1, lite = false;
     let flakes: Flake[] = [];
     const make = (initial: boolean): Flake => {
       const d = Math.random(); // depth 0 far .. 1 near
@@ -76,24 +77,17 @@ export function Snowfall({ count, zIndex = 1, className = '' }: SnowfallProps) {
         kind: Math.random() < 0.08 ? 1 : 0,
       };
     };
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      const n = count ?? (w < 768 ? 25 : 60);
+    // Soft radial sprites: DPR 1 is visually identical on phones and ~4x cheaper to composite.
+    const unsize = trackCanvasSize(canvas, { liteDpr: 1 }, (s) => {
+      ({ w, h, dpr, lite } = s);
+      const n = count ?? (lite ? (w < 768 ? 18 : 30) : 60);
       if (flakes.length > n) flakes.length = n;
       while (flakes.length < n) flakes.push(make(true));
-    };
-    resize();
-    window.addEventListener('resize', resize);
+    });
 
-    let raf = 0, last = 0, t = 0;
-    const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
-      last = now; t += dt;
+    let t = 0;
+    const stopLoop = runLoop((dt) => {
+      t += dt;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const scroll = window.scrollY;
@@ -114,19 +108,12 @@ export function Snowfall({ count, zIndex = 1, className = '' }: SnowfallProps) {
         ctx.drawImage(set[f.kind], px - s / 2, py - s / 2, s, s);
       }
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(frame);
-    };
-    const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    const vis = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', vis);
-    if (!document.hidden) start();
+    }, () => lite);
 
     return () => {
-      stop();
+      stopLoop();
+      unsize();
       mo.disconnect();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', vis);
     };
   }, [reduced, count]);
 
