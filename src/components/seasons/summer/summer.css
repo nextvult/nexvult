@@ -1,0 +1,15 @@
+/* Summer layer: warm, restrained. No green/lime glow. */
+@keyframes summer-sheen { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes summer-glint {
+  0% { opacity: 0; transform: scale(.2) rotate(-20deg); }
+  35% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: .55; transform: scale(.8) rotate(8deg); }
+}
+@keyframes summer-rays { 0%,100% { opacity: .8; } 50% { opacity: 1; } }
+.summer-sheen { animation: summer-sheen 9s ease-in-out infinite; }
+.summer-sheen-b { animation-duration: 13s; animation-delay: -5s; }
+.summer-glint { animation: summer-glint 1.4s cubic-bezier(.2,.7,.2,1) .4s both; }
+.summer-rays { animation: summer-rays 16s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .summer-sheen, .summer-glint, .summer-rays { animation: none !important; }
+}

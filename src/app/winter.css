@@ -1,0 +1,64 @@
+/*
+ * NEXVULT winter layer — shared styles. Import once, e.g. in globals.css:
+ *   @import "./winter.css";
+ * All selectors are prefixed `winter-`.
+ */
+
+.winter-snow {
+  /* light theme: no outlines; white -> #E3EAF2 shading and a soft neutral shadow */
+  --winter-snow-top: #ffffff;
+  --winter-snow-mid: #f1f5f9;
+  --winter-snow-bot: #e3eaf2;
+  --winter-snow-shade: rgba(120, 140, 165, 0.18);
+  --winter-snow-base: rgba(120, 140, 165, 0.3);
+  --winter-snow-edge: rgba(0, 0, 0, 0);
+  --winter-snow-ridge: rgba(150, 170, 195, 0.35);
+  --winter-snow-back-top: #f3f6fa;
+  --winter-snow-back-bot: #e3eaf2;
+  --winter-snow-shadow: drop-shadow(0 1.5px 2px rgba(20, 30, 45, 0.2));
+}
+:where(.dark) .winter-snow {
+  --winter-snow-top: #ffffff;
+  --winter-snow-mid: #e9f0f7;
+  --winter-snow-bot: #cfdcec;
+  --winter-snow-shade: rgba(110, 140, 185, 0.28);
+  --winter-snow-base: rgba(90, 115, 150, 0.5);
+  --winter-snow-edge: rgba(255, 255, 255, 0.0);
+  --winter-snow-ridge: rgba(160, 190, 225, 0.35);
+  --winter-snow-back-top: #b9cade;
+  --winter-snow-back-bot: #6d84a3;
+  --winter-snow-shadow: drop-shadow(0 0 5px rgba(200, 225, 255, 0.22));
+}
+.winter-snow-shadow { filter: var(--winter-snow-shadow); }
+
+.winter-ice-top { stop-color: #ffffff; stop-opacity: 0.7; }
+.winter-ice-bot { stop-color: #a9d4f5; stop-opacity: 0.18; }
+:where(.dark) .winter-ice-top { stop-opacity: 0.55; }
+:where(html:not(.dark)) .winter-ice-top { stop-color: #ffffff; stop-opacity: 1; }
+:where(html:not(.dark)) .winter-ice-bot { stop-color: #cdd9e6; stop-opacity: 0.85; }
+
+.winter-frost { color: #ffffff; opacity: 0.22; }
+:where(html:not(.dark)) .winter-frost { color: #5f86b3; opacity: 0.26; }
+
+/* one rare drop falling from an icicle (active ~10% of a long cycle) */
+@keyframes winter-drip {
+  0%, 82% { transform: translateY(0) scaleY(0.6); opacity: 0; }
+  86% { transform: translateY(0) scaleY(1); opacity: 0.9; }
+  100% { transform: translateY(16px) scaleY(1.3); opacity: 0; }
+}
+.winter-drip-drop {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: winter-drip 12s ease-in infinite;
+}
+
+@keyframes winter-glint {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+.winter-glint { animation: winter-glint 4.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-drip-drop { animation: none; opacity: 0; }
+  .winter-glint { animation: none; opacity: 0.5; }
+}

@@ -1,0 +1,277 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: var(--font-bricolage), -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: var(--font-onest), -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+
+  /* Visible keyboard focus everywhere (mouse clicks stay clean) */
+  :focus-visible {
+    outline: 2px solid #3A7000;
+    outline-offset: 2px;
+  }
+  :where(.dark, .dark *):focus-visible {
+    outline-color: #A8F518;
+  }
+
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth theme switch: View Transitions crossfade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Fallback for browsers without View Transitions */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.35s, color 0.35s, border-color 0.35s, fill 0.35s, stroke 0.35s, box-shadow 0.35s !important;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(130, 140, 128, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 245, 24, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Skip link: hidden until focused */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: #B5FF1D;
+  color: #080A08;
+  font-weight: 600;
+  font-size: 14px;
+  transition: top 150ms ease;
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- Glass buttons ---------- */
+@layer components {
+  .btn-primary, .btn-glass, .chip-glass, .icon-btn-glass {
+    position: relative;
+    cursor: pointer;
+    transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease,
+      color 200ms ease, transform 200ms ease, filter 200ms ease;
+  }
+  .btn-primary:focus-visible, .btn-glass:focus-visible, .chip-glass:focus-visible, .icon-btn-glass:focus-visible {
+    outline: 2px solid #B5FF1D;
+    outline-offset: 2px;
+  }
+  :where(html:not(.dark)) .btn-primary:focus-visible,
+  :where(html:not(.dark)) .btn-glass:focus-visible,
+  :where(html:not(.dark)) .chip-glass:focus-visible,
+  :where(html:not(.dark)) .icon-btn-glass:focus-visible { outline-color: #3A7000; }
+
+  /* Primary: lime glass */
+  .btn-primary {
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 9999px;
+    font-weight: 600;
+    color: #080A08;
+    background: linear-gradient(180deg, #C8FF4D 0%, #A6F000 100%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(60, 100, 0, 0.18),
+      0 8px 24px -6px rgba(0, 0, 0, 0.25);
+  }
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.06) saturate(1.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(60, 100, 0, 0.18),
+      0 12px 34px -4px rgba(0, 0, 0, 0.25);
+  }
+  .btn-primary:hover::before { transform: translateX(120%); }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
+  :where(html:not(.dark)) .btn-primary {
+    border-color: rgba(70, 120, 0, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 22px -8px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Secondary: frosted glass */
+  .btn-glass, .icon-btn-glass {
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #0D0F0C;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 16px -6px rgba(0, 0, 0, 0.12);
+  }
+  .btn-glass { border-radius: 9999px; font-weight: 500; }
+  .icon-btn-glass { display: inline-flex; align-items: center; justify-content: center; }
+  :where(.dark, .dark *) :is(.btn-glass, .icon-btn-glass) {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #F4F6F1;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 20px -8px rgba(0, 0, 0, 0.6);
+  }
+  .btn-glass:hover, .icon-btn-glass:hover {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(92, 163, 0, 0.55);
+  }
+  :where(.dark, .dark *) :is(.btn-glass, .icon-btn-glass):hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(181, 255, 29, 0.5);
+  }
+  .btn-glass:active, .icon-btn-glass:active { transform: translateY(1px); }
+
+  /* Chips / pickers */
+  .chip-glass {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #2A2F29;
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  :where(.dark, .dark *) .chip-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #C9CFC6;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  /* Always-dark footer card: force the dark glass look regardless of theme */
+  .chip-glass-dark, :where(html:not(.dark)) .chip-glass-dark {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #C9CFC6;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .icon-btn-glass.chip-glass-dark { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: #F4F6F1; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 20px -8px rgba(0,0,0,0.6); }
+  .icon-btn-glass.chip-glass-dark:hover { background: rgba(255,255,255,0.11); border-color: rgba(181,255,29,0.5); }
+  .chip-glass.chip-glass-dark:hover { border-color: rgba(181, 255, 29, 0.45); background: rgba(255, 255, 255, 0.1); color: #F4F6F1; }
+  /* Selected state in the always-dark footer: neutral plate, same as the header LangSwitch (no lime) */
+  .chip-glass.chip-glass-dark:is([aria-selected="true"], [aria-pressed="true"]) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #F4F6F1;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .chip-glass:hover { border-color: rgba(92, 163, 0, 0.5); background: rgba(255, 255, 255, 0.8); }
+  :where(.dark, .dark *) .chip-glass:hover { border-color: rgba(181, 255, 29, 0.45); background: rgba(255, 255, 255, 0.1); color: #F4F6F1; }
+  .chip-glass[aria-selected="true"], .chip-glass[aria-pressed="true"] {
+    background: linear-gradient(180deg, rgba(200, 255, 77, 0.95), rgba(166, 240, 0, 0.9));
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #080A08;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px -6px rgba(0, 0, 0, 0.25);
+  }
+  :where(.dark, .dark *) .chip-glass:is([aria-selected="true"], [aria-pressed="true"]) {
+    background: linear-gradient(180deg, rgba(200, 255, 77, 0.22), rgba(166, 240, 0, 0.12));
+    border-color: rgba(181, 255, 29, 0.6);
+    color: #D6FF7A;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px -8px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::before { display: none; }
+  .btn-primary:active, .btn-glass:active, .icon-btn-glass:active { transform: none; }
+}
+
+/* ---------- Hover language: zoom, link underline ---------- */
+@layer components {
+  /* Text links: underline grows from the left */
+  .link-underline {
+    position: relative;
+    transition: color 200ms ease-out;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: #5CA300;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 220ms ease-out;
+    pointer-events: none;
+  }
+  :where(.dark, .dark *) .link-underline::after { background: #B5FF1D; }
+  .link-underline[data-active]::after { transform: scaleX(1); }
+
+  .card-arrow { opacity: 0; transform: translate(-8px, 8px); transition: opacity 200ms ease-out, transform 220ms ease-out; z-index: 1; }
+  .card-zoom { transition: transform 240ms ease-out; }
+  .card-shade { transition: opacity 220ms ease-out; }
+  .card-title { transition: color 200ms ease-out; }
+  :focus-visible > .card-arrow, .group:focus-visible .card-arrow { opacity: 1; transform: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-underline:hover { color: #0B0C0B; }
+  :where(.dark, .dark *) .link-underline:hover { color: #F4F6F1; }
+  .link-underline:hover::after { transform: scaleX(1); }
+  .group:hover .card-zoom { transform: scale(1.04); }
+  .group:hover .card-shade { opacity: 0.35; }
+  .group:hover .card-arrow { opacity: 1; transform: none; }
+  .group:hover .card-title { color: #3A7000; }
+  :where(.dark, .dark *) .group:hover .card-title { color: #B5FF1D; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-underline::after { transition: none; }
+  .card-arrow { transform: none; transition: opacity 150ms linear; }
+  .group:hover .card-zoom { transform: none; }
+}

@@ -1,0 +1,397 @@
+'use client';
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
+import { motion, MotionConfig, useScroll, useSpring } from 'motion/react';
+import { ArrowUpRight, Play } from 'lucide-react';
+import { Lang, LANGS, ProjectItem, SITE_COPY } from './data/content';
+import { langPath } from './data/seo';
+import { Navbar } from './components/Navbar';
+import { SeasonBackground } from './components/seasons';
+import { HeroSculpture } from './components/HeroSculpture';
+import { ServicesSection } from './components/ServicesSection';
+import { PortfolioSection } from './components/PortfolioSection';
+import { MetricsAndPartner } from './components/MetricsAndPartner';
+import { SmoothScroll } from './components/SmoothScroll';
+import { FaqSection } from './components/FaqSection';
+import { ContactSection } from './components/ContactSection';
+import { CtaAndFooter } from './components/CtaAndFooter';
+import { InquiryModal, LegalModal, ProjectModal, ShowcaseModal } from './components/Modals';
+
+const SKIP: Record<Lang, string> = { uz: 'Asosiy kontentga o‘tish', ru: 'Перейти к содержимому', en: 'Skip to content' };
+
+// Survives App remounts caused by client-side language navigation (not used during hydration).
+let lastIsDark: boolean | null = null;
+
+// A pending language switch: resolved once the new language has committed to the DOM,
+// so the View Transition snapshots the old and the new page.
+let pendingLangSwap: { lang: Lang; done: () => void } | null = null;
+
+export default function App({ lang }: { lang: Lang }) {
+  const router = useRouter();
+  const [isDark, setIsDark] = useState(() => lastIsDark ?? true);
+  const [activeSection, setActiveSection] = useState('home');
+
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [showcaseOpen, setShowcaseOpen] = useState(false);
+  const [legalType, setLegalType] = useState<'privacy' | 'terms' | null>(null);
+
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const copy = SITE_COPY[lang];
+
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
+
+  // Restore saved theme (the inline script in layout already painted the right theme)
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem('nexvult-theme');
+      if (savedTheme) setIsDark(savedTheme === 'dark');
+    } catch {}
+    setPrefsLoaded(true);
+  }, []);
+
+  // The language comes from the route. Keep <html lang> in sync after client-side navigations
+  // and finish a pending language-switch transition once the new language is on screen.
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+    if (pendingLangSwap && pendingLangSwap.lang === lang) {
+      pendingLangSwap.done();
+      pendingLangSwap = null;
+    }
+  }, [lang]);
+
+  // Prefetch the other language pages so switching is instant
+  useEffect(() => {
+    LANGS.forEach((l) => l !== lang && router.prefetch(langPath(l)));
+  }, [lang, router]);
+
+  // Smooth theme switch: View Transitions crossfade, with a CSS-transition fallback
+  const toggleTheme = useCallback((next: boolean) => {
+    const root = document.documentElement;
+    const apply = () => {
+      root.classList.toggle('dark', next);
+      root.style.colorScheme = next ? 'dark' : 'light';
+      flushSync(() => setIsDark(next));
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      apply();
+      return;
+    }
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(apply);
+      return;
+    }
+    root.classList.add('theme-transition');
+    apply();
+    window.setTimeout(() => root.classList.remove('theme-transition'), 400);
+  }, []);
+
+  // Language switch = client-side navigation to the language's URL (/, /ru, /en), keeping the
+  // query (e.g. ?season=) and the scroll position. Wrapped in a View Transition (blur crossfade);
+  // CSS-class fallback without the API.
+  const changeLang = useCallback(
+    (next: Lang) => {
+      if (next === langRef.current) return;
+      try {
+        localStorage.setItem('nexvult-lang', next);
+      } catch {}
+      const href = langPath(next) + window.location.search;
+      const navigate = () => router.push(href, { scroll: false });
+      const root = document.documentElement;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        navigate();
+        return;
+      }
+      if (typeof document.startViewTransition === 'function') {
+        root.dataset.vt = 'lang';
+        const vt = document.startViewTransition(
+          () =>
+            new Promise<void>((resolve) => {
+              const timer = window.setTimeout(resolve, 2000); // never freeze the page on a slow network
+              pendingLangSwap = {
+                lang: next,
+                done: () => {
+                  window.clearTimeout(timer);
+                  resolve();
+                },
+              };
+              navigate();
+            }),
+        );
+        vt.finished.finally(() => {
+          delete document.documentElement.dataset.vt;
+        });
+        return;
+      }
+      pendingLangSwap = {
+        lang: next,
+        done: () => {
+          const main = document.getElementById('main');
+          main?.classList.remove('lang-fade');
+          void main?.offsetWidth;
+          main?.classList.add('lang-fade');
+          window.setTimeout(() => main?.classList.remove('lang-fade'), 260);
+        },
+      };
+      navigate();
+    },
+    [router],
+  );
+
+  // Sync Tailwind dark class on <html> and persist
+  useEffect(() => {
+    if (!prefsLoaded) return;
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDark);
+    root.style.colorScheme = isDark ? 'dark' : 'light';
+    lastIsDark = isDark;
+    try {
+      localStorage.setItem('nexvult-theme', isDark ? 'dark' : 'light');
+    } catch {}
+  }, [isDark, prefsLoaded]);
+
+  // Lock page scroll while any modal is open (prevents background scroll on mobile)
+  const anyModalOpen = inquiryOpen || showcaseOpen || !!selectedProject || !!legalType;
+  useEffect(() => {
+    if (!anyModalOpen) return;
+    // html has `scrollbar-gutter: stable`, so hiding overflow never shifts the layout
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [anyModalOpen]);
+
+  // Track visible section for Navbar active underline
+  useEffect(() => {
+    const sectionIds = ['home', 'services', 'portfolio', 'about', 'process', 'faq', 'contact'];
+    const observers: IntersectionObserver[] = [];
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActiveSection(id);
+            }
+          });
+        },
+        { rootMargin: '-35% 0px -50% 0px', threshold: 0.05 },
+      );
+      observer.observe(el);
+      observers.push(observer);
+    });
+
+    return () => {
+      observers.forEach((o) => o.disconnect());
+    };
+  }, []);
+
+  // Top reading progress bar
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const openInquiryWithService = (serviceId?: string) => {
+    setPreselectedService(serviceId);
+    setInquiryOpen(true);
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll paused={anyModalOpen} />
+      <a href="#main" className="skip-link">
+        {SKIP[lang]}
+      </a>
+      <div className="relative min-h-dvh bg-[#F6F7F4] text-[#0B0C0B] dark:bg-[#060806] dark:text-[#F4F6F1] overflow-x-clip transition-colors duration-300">
+        {/* Scroll progress hairline */}
+        <motion.div
+          style={{ scaleX }}
+          className="fixed top-0 left-0 right-0 h-[2px] origin-left bg-[#68B800] dark:bg-[#B5FF1D] z-50 pointer-events-none"
+        />
+
+        {/* SEASON SLOT: global background layer */}
+        <SeasonBackground />
+
+        {/* Page content: inert while a modal is open (modals live outside this wrapper) */}
+        <div className="contents" inert={anyModalOpen}>
+        {/* Sticky 3-Zone Top Bar */}
+        <Navbar
+          copy={copy.nav}
+          activeSection={activeSection}
+          onOpenInquiry={() => openInquiryWithService()}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          lang={lang}
+          onChangeLang={changeLang}
+        />
+
+        <main id="main" className="relative z-10">
+          {/* Section 1: Hero */}
+          <section id="home" className="relative pt-10 pb-2 sm:pt-16 sm:pb-4 lg:pt-16 lg:pb-0">
+            <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-10 lg:gap-8 items-center">
+                {/* Left Hero Copy */}
+                <div className="lg:col-span-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex items-center gap-3 mb-6"
+                  >
+                    <span className="w-6 h-[2px] bg-[#69B500] dark:bg-[#B5FF1D]" aria-hidden="true" />
+                    <span className="text-xs font-semibold tracking-wide text-[#3A7000] dark:text-[#B5FF1D]">
+                      {copy.hero.kicker}
+                    </span>
+                  </motion.div>
+
+                  <motion.h1
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    className="font-display font-semibold tracking-tight leading-[1.06] text-[clamp(2.3rem,4.2vw,3.9rem)] text-[#0B0C0B] dark:text-[#F4F6F1] mb-6"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    {copy.hero.titleLine1}
+                    <br />
+                    <span className="text-[#3A7000] dark:text-[#B5FF1D]">
+                      {copy.hero.titleLine2Accent}
+                    </span>
+                  </motion.h1>
+
+                  <motion.p
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                    className="text-base sm:text-lg leading-relaxed text-[#4D534B] dark:text-[#98A096] max-w-xl mb-9"
+                  >
+                    {copy.hero.subtitle}
+                  </motion.p>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap items-stretch min-[420px]:items-center gap-3 sm:gap-4"
+                  >
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => openInquiryWithService()}
+                      className="btn-primary btn-liquid inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm whitespace-nowrap shrink-0"
+                    >
+                      <span>{copy.hero.primaryCta}</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </motion.button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowcaseOpen(true)}
+                      className="btn-glass btn-liquid group inline-flex items-center justify-center min-[420px]:justify-start gap-3 pl-2.5 pr-5 py-2 text-sm whitespace-nowrap shrink-0"
+                    >
+                      <span className="w-8 h-8 rounded-full bg-[#B5FF1D]/20 text-[#3A7000] dark:text-[#B5FF1D] flex items-center justify-center">
+                        <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                      </span>
+                      <span>{copy.hero.secondaryCta}</span>
+                    </button>
+                  </motion.div>
+                </div>
+
+                {/* Right 3D Brand Sculpture */}
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  className="lg:col-span-6"
+                >
+                  <HeroSculpture isDark={isDark} />
+                </motion.div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 2: Services */}
+          <ServicesSection
+            copy={copy.servicesSection}
+            onSelectService={(serviceId) => openInquiryWithService(serviceId)}
+          />
+
+          {/* Section 3: Portfolio */}
+          <PortfolioSection
+            copy={copy.portfolioSection}
+            onSelectProject={(project) => setSelectedProject(project)}
+            onStartProject={() => openInquiryWithService()}
+          />
+
+          {/* Sections 4, 5: Why Choose Us + Process */}
+          <MetricsAndPartner
+            partnerCopy={copy.partnerSection}
+            processCopy={copy.processSection}
+            isDark={isDark}
+            onStartProject={() => openInquiryWithService()}
+          />
+
+          <FaqSection lang={lang} onStartProject={() => openInquiryWithService()} />
+          <ContactSection lang={lang} onStartProject={() => openInquiryWithService()} />
+
+          {/* Footer */}
+          <CtaAndFooter
+            footerCopy={copy.footer}
+            navCopy={copy.nav}
+            isDark={isDark}
+            lang={lang}
+            onToggleTheme={toggleTheme}
+            onChangeLang={changeLang}
+            onStartProject={() => openInquiryWithService()}
+            onOpenLegal={(type) => setLegalType(type)}
+          />
+        </main>
+        </div>
+
+        {/* Modals */}
+        <InquiryModal
+          lang={lang}
+          open={inquiryOpen}
+          onClose={() => setInquiryOpen(false)}
+          copy={copy.modal}
+          services={copy.servicesSection.items}
+          initialServiceId={preselectedService}
+        />
+
+        <ProjectModal
+          lang={lang}
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+          copy={copy.portfolioSection}
+          onBuildSimilar={() => openInquiryWithService()}
+        />
+
+        <ShowcaseModal
+          lang={lang}
+          open={showcaseOpen}
+          onClose={() => setShowcaseOpen(false)}
+          projects={copy.portfolioSection.items}
+          title={copy.modal.demoTitle}
+          subtitle={copy.modal.demoSubtitle}
+          ctaLabel={copy.hero.primaryCta}
+          conceptBadge={copy.portfolioSection.conceptBadge}
+          onStartProject={() => openInquiryWithService()}
+        />
+
+        <LegalModal type={legalType} lang={lang} onClose={() => setLegalType(null)} />
+      </div>
+    </MotionConfig>
+  );
+}
