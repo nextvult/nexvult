@@ -316,7 +316,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       data-scrolled={scrolled || undefined}
       data-open={mobileOpen || undefined}
       data-lenis-prevent={mobileOpen || undefined}
-      className={`site-header nv-header sticky top-7 sm:top-9 mt-6 sm:mt-8 z-40 mx-auto w-[calc(100%-24px)] sm:w-[calc(100%-32px)] max-w-[1240px] rounded-[22px] lg:rounded-full border backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_12px_40px_-10px_rgba(0,0,0,0.7)] ${
+      className={`site-header nv-header sticky top-7 sm:top-9 mt-6 sm:mt-8 [@media(max-height:640px)]:top-2 [@media(max-height:640px)]:mt-2 z-40 mx-auto w-[calc(100%-24px)] sm:w-[calc(100%-32px)] max-w-[1240px] rounded-[22px] lg:rounded-full border backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_12px_40px_-10px_rgba(0,0,0,0.7)] ${
         scrolled || mobileOpen
           ? 'bg-[#F6F7F4]/90 dark:bg-[#0A0D0A]/85 border-black/[0.09] dark:border-white/[0.12]'
           : 'bg-[#F6F7F4]/65 dark:bg-[#0A0D0A]/55 border-black/[0.06] dark:border-white/[0.08]'
@@ -404,7 +404,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => onToggleTheme(!isDark)}
-            className="icon-btn-glass hidden min-[360px]:inline-flex w-10 h-10 rounded-full"
+            className="icon-btn-glass hidden min-[360px]:inline-flex w-11 h-11 rounded-full"
             aria-label={themeAria}
           >
             <ThemeIcon className="w-[18px] h-[18px]" aria-hidden="true" />
@@ -420,7 +420,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenInquiry}
-            className="btn-primary btn-liquid hidden sm:inline-flex items-center gap-2 h-10 pl-4 pr-3.5 text-sm whitespace-nowrap shrink-0"
+            className="btn-primary btn-liquid hidden sm:inline-flex items-center gap-2 h-11 lg:h-10 pl-4 pr-3.5 text-sm whitespace-nowrap shrink-0"
           >
             <span>{copy.cta}</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -458,7 +458,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           menuClosing ? 'translate-y-full pointer-events-none' : 'translate-y-0'
         }`}
       >
-        <div className="nv-mobile-panel mx-auto max-w-[560px] max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border border-b-0 border-black/[0.08] dark:border-white/[0.1] bg-[#F6F7F4] dark:bg-[#0C0F0C] shadow-[0_-18px_50px_-16px_rgba(0,0,0,0.35)] dark:shadow-[0_-18px_50px_-12px_rgba(0,0,0,0.85)] px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+        <div className="nv-mobile-panel mx-auto max-w-[560px] max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border border-b-0 border-black/[0.08] dark:border-white/[0.1] bg-[#F6F7F4] dark:bg-[#0C0F0C] shadow-[0_-18px_50px_-16px_rgba(0,0,0,0.35)] dark:shadow-[0_-18px_50px_-12px_rgba(0,0,0,0.85)] px-4 pb-0">
           {/* Handle + title row (drag area) */}
           <div
             className="sticky top-0 z-[1] -mx-4 px-4 pt-2.5 pb-2 bg-[#F6F7F4] dark:bg-[#0C0F0C] touch-none"
@@ -492,7 +492,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`group flex items-center gap-3.5 min-h-[52px] px-3 -mx-1 rounded-2xl touch-manipulation transition-colors duration-150 ${FOCUS_RING} ${
+                  className={`group flex items-center gap-3.5 min-h-[52px] [@media(max-height:640px)]:min-h-[44px] px-3 -mx-1 rounded-2xl touch-manipulation transition-colors duration-150 ${FOCUS_RING} ${
                     isActive
                       ? 'bg-[#B5FF1D]/[0.18] dark:bg-[#B5FF1D]/[0.08]'
                       : 'active:bg-black/[0.05] dark:active:bg-white/[0.06]'
@@ -523,7 +523,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          <div className="mt-3 pt-3 border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <div className="sticky bottom-0 z-[1] mt-3 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] bg-[#F6F7F4] dark:bg-[#0C0F0C] border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-[minmax(0,1fr)_auto] gap-2">
             <LangSwitch
               lang={lang}
               onChange={onChangeLang}
@@ -544,7 +544,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 closeMenu();
                 onOpenInquiry();
               }}
-              className="btn-primary btn-liquid col-span-2 inline-flex items-center justify-center gap-2 min-h-[52px] w-full px-4 text-[15px] touch-manipulation"
+              className="btn-primary btn-liquid col-span-2 inline-flex items-center justify-center gap-2 min-h-[52px] [@media(max-height:640px)]:min-h-[48px] w-full px-4 text-[15px] touch-manipulation"
             >
               <span>{copy.cta}</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />

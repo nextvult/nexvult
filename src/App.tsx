@@ -241,16 +241,16 @@ export default function App({ lang }: { lang: Lang }) {
 
         <main id="main" className="relative z-10">
           {/* Section 1: Hero */}
-          <section id="home" className="relative pt-6 pb-0 sm:pt-16 sm:pb-4 lg:pt-16 lg:pb-0">
+          <section id="home" className="relative pt-6 pb-0 sm:pt-16 sm:pb-4 lg:pt-16 lg:pb-0 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pt-4 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pb-4">
             <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-10 lg:gap-8 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-10 lg:gap-8 items-center [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:items-start [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:grid-cols-2 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:gap-6">
                 {/* Left Hero Copy */}
                 <div className="lg:col-span-6">
                   <motion.div
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex items-center gap-3 mb-4 sm:mb-6"
+                    className="flex items-center gap-3 mb-4 sm:mb-6 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:mb-2"
                   >
                     <span className="w-6 h-[2px] bg-[#69B500] dark:bg-[#B5FF1D]" aria-hidden="true" />
                     <span className="text-xs font-semibold tracking-wide text-[#3A7000] dark:text-[#B5FF1D]">
@@ -262,7 +262,7 @@ export default function App({ lang }: { lang: Lang }) {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-                    className="font-display font-semibold tracking-tight leading-[1.06] text-[clamp(1.85rem,9vw,2.3rem)] sm:text-[clamp(2.3rem,4.2vw,3.9rem)] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4 sm:mb-6"
+                    className="font-display font-semibold tracking-tight leading-[1.06] text-[clamp(1.85rem,9vw,2.3rem)] sm:text-[clamp(2.3rem,4.2vw,3.9rem)] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4 sm:mb-6 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:text-[clamp(1.5rem,3.8vw,1.9rem)] [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:mb-2"
                     style={{ textWrap: 'balance' }}
                   >
                     {copy.hero.titleLine1}
@@ -276,7 +276,7 @@ export default function App({ lang }: { lang: Lang }) {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                    className="text-[15px] sm:text-lg leading-relaxed text-[#4D534B] dark:text-[#98A096] max-w-xl mb-6 sm:mb-9"
+                    className="text-[15px] sm:text-lg leading-relaxed text-[#4D534B] dark:text-[#98A096] max-w-xl mb-6 sm:mb-9 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:text-sm [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:leading-snug [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:mb-3"
                   >
                     {copy.hero.subtitle}
                   </motion.p>
@@ -285,14 +285,14 @@ export default function App({ lang }: { lang: Lang }) {
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                    className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
+                    className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:grid [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:grid-cols-2 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:gap-2"
                   >
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => openInquiryWithService()}
-                      className="btn-primary btn-liquid inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-6 py-3 sm:py-3.5 min-h-[48px] text-[13px] sm:text-sm leading-tight text-center sm:whitespace-nowrap shrink-0"
+                      className="btn-primary btn-liquid inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-6 py-3 sm:py-3.5 min-h-[48px] text-[13px] sm:text-sm leading-tight text-center sm:whitespace-nowrap shrink-0 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:whitespace-normal [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:px-3 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:py-2 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:min-h-[44px] [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:text-[13px]"
                     >
                       <span>{copy.hero.primaryCta}</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -301,7 +301,7 @@ export default function App({ lang }: { lang: Lang }) {
                     <button
                       type="button"
                       onClick={() => setShowcaseOpen(true)}
-                      className="btn-glass btn-liquid group inline-flex items-center justify-center sm:justify-start gap-2 sm:gap-3 pl-2 pr-3 sm:pl-2.5 sm:pr-5 py-2 min-h-[48px] text-[13px] sm:text-sm leading-tight text-left sm:whitespace-nowrap shrink-0"
+                      className="btn-glass btn-liquid group inline-flex items-center justify-center sm:justify-start gap-2 sm:gap-3 pl-2 pr-3 sm:pl-2.5 sm:pr-5 py-2 min-h-[48px] text-[13px] sm:text-sm leading-tight text-left sm:whitespace-nowrap shrink-0 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:whitespace-normal [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:justify-center [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:gap-2 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pl-2 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pr-3 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:min-h-[44px] [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:text-[13px]"
                     >
                       <span className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-[#B5FF1D]/20 text-[#3A7000] dark:text-[#B5FF1D] flex items-center justify-center">
                         <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
@@ -316,7 +316,7 @@ export default function App({ lang }: { lang: Lang }) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="lg:col-span-6"
+                  className="lg:col-span-6 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:max-w-[min(300px,50vh)] [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:justify-self-center [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:w-full"
                 >
                   <HeroSculpture isDark={isDark} />
                 </motion.div>

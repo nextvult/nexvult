@@ -62,7 +62,7 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
     mo.observe(root, { attributes: true, attributeFilter: ['class'] });
     const sprites = [sprite(0), sprite(1)];
 
-    let w = 0, h = 0, dpr = 1, lite = false;
+    let w = 0, h = 0, dpr = 1, lite = false, phone = false;
     const petals: Petal[] = [];
     const make = (initial: boolean): Petal => ({
       x: Math.random() * w,
@@ -79,7 +79,8 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
     });
     const unsize = trackCanvasSize(canvas, { liteDpr: 1.5 }, (s) => {
       ({ w, h, dpr, lite } = s);
-      const n = lite ? (w < 768 ? 8 : 12) : 20;
+      phone = w < 768;
+      const n = lite ? (phone ? 6 : 12) : 20;
       if (petals.length > n) petals.length = n;
       while (petals.length < n) petals.push(make(true));
     });
@@ -89,7 +90,8 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
       t += dt;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const base = dark ? 0.85 : 0.95;
+      // phones: fainter so drifting petals don't compete with the hero copy
+      const base = (dark ? 0.85 : 0.95) * (phone ? 0.6 : 1);
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
         p.y += p.vy * dt;

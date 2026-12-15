@@ -64,7 +64,7 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
     const sprites: HTMLCanvasElement[] = [];
     KINDS.forEach((k) => TONES.forEach((t) => sprites.push(sprite(k, t))));
 
-    let w = 0, h = 0, dpr = 1, lite = false;
+    let w = 0, h = 0, dpr = 1, lite = false, phone = false;
     const pieces: Piece[] = [];
     const make = (initial: boolean): Piece => {
       const d = Math.random();
@@ -85,7 +85,8 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
     };
     const unsize = trackCanvasSize(canvas, { liteDpr: 1.5 }, (s) => {
       ({ w, h, dpr, lite } = s);
-      const n = lite ? (w < 768 ? 6 : 10) : 16;
+      phone = w < 768;
+      const n = lite ? (phone ? 5 : 10) : 16;
       if (pieces.length > n) pieces.length = n;
       while (pieces.length < n) pieces.push(make(true));
     });
@@ -97,7 +98,8 @@ export function Background({ zIndex = 1 }: BackgroundProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const scroll = window.scrollY;
-      const base = dark ? 0.85 : 1;
+      // phones: fainter so drifting leaves don't compete with the hero copy
+      const base = (dark ? 0.85 : 1) * (phone ? 0.65 : 1);
       for (let i = 0; i < pieces.length; i++) {
         const p = pieces[i];
         p.y += p.vy * dt;

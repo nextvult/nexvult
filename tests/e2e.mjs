@@ -132,9 +132,15 @@ async function runViewport(browser, label, opts, ipSuffix) {
       await ev(() => window.scrollTo(0, 0)); await sleep(300);
       await page.click(menuBtn); await sleep(400);
       const open = !!(await $('#mobile-nav')) && (await ev(() => document.querySelector('header button[aria-controls]').getAttribute('aria-expanded'))) === 'true';
-      await page.click(menuBtn); await sleep(500);
-      const closed = !(await $('#mobile-nav'));
-      return { ok: open && closed, note: `open=${open} closed=${closed}` };
+      // The bottom sheet is a modal dialog: its backdrop covers the header, so it closes via the sheet's X
+      // button (or the backdrop / Escape), not by re-clicking the hamburger.
+      await page.click('#mobile-nav button[aria-label]'); await sleep(500);
+      const closed = !(await $('#mobile-nav')) && (await ev(() => document.querySelector('header button[aria-controls]').getAttribute('aria-expanded'))) === 'false';
+      await page.click(menuBtn); await sleep(400);
+      const reopened = !!(await $('#mobile-nav'));
+      await page.mouse.click(10, 10); await sleep(500); // tap on the dim backdrop above the sheet
+      const backdropClosed = !(await $('#mobile-nav'));
+      return { ok: open && closed && reopened && backdropClosed, note: `open=${open} closeX=${closed} reopened=${reopened} backdropClose=${backdropClosed}` };
     });
     await check('mobile menu closes on Escape', async () => {
       await page.click(menuBtn); await sleep(400);
@@ -284,14 +290,15 @@ async function runViewport(browser, label, opts, ipSuffix) {
     const b = await exp();
     await ev((s) => document.querySelectorAll(s)[2].click(), svcBtns); await sleep(600);
     const c = await exp();
-    const panels = await ev(() => document.querySelectorAll('#services [role=region]').length);
-    return { ok: n === 6 && a.filter(Boolean).length === 1 && a[1] && b.filter(Boolean).length === 1 && b[2] && c.every((x) => !x) && panels === 0, note: `n=${n} open1=${a} open2=${b} closed=${c}` };
+    // Panels stay mounted (CSS grid height animation) but are inert + data-open=false when closed.
+    const panels = await ev(() => [...document.querySelectorAll('#services [role=region]')].map((r) => ({ open: r.dataset.open === 'true', inert: r.inert })));
+    const panelsOk = panels.length === 6 && panels.every((p) => !p.open && p.inert);
+    return { ok: n === 6 && a.filter(Boolean).length === 1 && a[1] && b.filter(Boolean).length === 1 && b[2] && c.every((x) => !x) && panelsOk, note: `n=${n} open1=${a} open2=${b} closed=${c} panelsClosedInert=${panelsOk}` };
   });
   await check('"Shu xizmatni tanlash" opens inquiry with that service preselected', async () => {
     await ev((s) => document.querySelectorAll(s)[3].click(), svcBtns); await sleep(600);
-    const title = await ev(() => document.querySelector('#services [role=region] .font-display, #services [role=region]')?.getAttribute('aria-label'));
-    const lbl = await ev(() => document.querySelector('#services [role=region]').getAttribute('aria-label'));
-    await ev(() => document.querySelector('#services [role=region] button.btn-primary').click()); await sleep(700);
+    const lbl = await ev(() => document.querySelector('#services [role=region][data-open=true]').getAttribute('aria-label'));
+    await ev(() => document.querySelector('#services [role=region][data-open=true] button.btn-primary').click()); await sleep(700);
     const r = await ev(() => ({ d: document.querySelectorAll('[role=dialog]').length, pressed: [...document.querySelectorAll('[role=dialog] button[aria-pressed=true]')].map((b) => b.textContent.trim()) }));
     return { ok: r.d === 1 && r.pressed.some((p) => p.includes(lbl)), note: `service="${lbl}" pressed=${JSON.stringify(r.pressed)}` };
   });
@@ -410,11 +417,11 @@ async function runViewport(browser, label, opts, ipSuffix) {
   await check('showcase modal: opens, tabs switch content, CTA -> inquiry', async () => {
     await ev(() => window.scrollTo(0, 0)); await sleep(600);
     await ev(() => document.querySelector('#home button.btn-glass').click()); await sleep(800);
-    const t0 = await ev(() => ({ d: document.querySelectorAll('[role=dialog]').length, title: document.querySelector('[role=dialog] .font-display.text-lg')?.textContent, tabs: document.querySelectorAll('[role=dialog] button[aria-pressed]').length }));
+    const t0 = await ev(() => ({ d: document.querySelectorAll('[role=dialog]').length, title: document.querySelector('[role=dialog] img')?.getAttribute('alt'), tabs: document.querySelectorAll('[role=dialog] button[aria-pressed]').length }));
     const titles = [t0.title];
     for (let i = 1; i < t0.tabs; i++) {
       await ev((i) => document.querySelectorAll('[role=dialog] button[aria-pressed]')[i].click(), i); await sleep(700);
-      titles.push(await ev(() => document.querySelector('[role=dialog] .font-display.text-lg')?.textContent));
+      titles.push(await ev(() => document.querySelector('[role=dialog] img')?.getAttribute('alt')));
     }
     const pressed = await ev(() => document.querySelectorAll('[role=dialog] button[aria-pressed=true]').length);
     await ev(() => [...document.querySelectorAll('[role=dialog] button.btn-primary')].pop().click()); await sleep(900);
@@ -521,7 +528,8 @@ async function statics() {
   await check('/uz is not a duplicate (404)', async () => { const r = await fetch(BASE + '/uz'); return { ok: r.status === 404, note: `${r.status}` }; });
   await check('/nope -> 404 with custom page', async () => {
     const r = await fetch(BASE + '/nope'); const t = await r.text();
-    return { ok: r.status === 404 && /404/.test(t) && /Sahifa topilmadi/.test(t) && /href="\/"/.test(t), note: `${r.status}` };
+    // Next streams the not-found UI inside the RSC payload (loading.tsx suspense boundary); the <a href="/"> itself is verified in the browser test below.
+    return { ok: r.status === 404 && /404/.test(t) && /Sahifa topilmadi/.test(t) && /Back to home/.test(t), note: `${r.status}` };
   });
   await check('sitemap/robots reference consistent origin', async () => {
     const s = await (await fetch(BASE + '/sitemap.xml')).text(); const r = await (await fetch(BASE + '/robots.txt')).text();
@@ -582,6 +590,7 @@ async function notFoundUi(browser, opts, label) {
   await check('404 page renders in browser, home link works', async () => {
     const resp = await page.goto(BASE + '/nope', { waitUntil: 'networkidle0' });
     const h = await page.evaluate(() => document.querySelector('h1')?.textContent);
+    await page.waitForSelector('html[data-loaded]', { timeout: 5000 }); await sleep(600); // splash loader (min ~0.9s) covers the page until data-loaded
     await page.click('main a[href="/"]'); await page.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {});
     return { ok: resp.status() === 404 && /topilmadi/.test(h) && new URL(page.url()).pathname === '/', note: `${resp.status()} "${h}" -> ${page.url()}` };
   });

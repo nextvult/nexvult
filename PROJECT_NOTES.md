@@ -114,3 +114,16 @@
 - `docs/DEPLOY.md` (Vercel va Node hosting) va `.env.example` yangilandi.
 
 - 2026-12-14 — Foydalanuvchi qarori: domen **nexvult.uz**, hosting **Vercel**. NEXT_PUBLIC_SITE_URL=https://nexvult.uz (allaqachon sozlangan). Vercel serverless bo‘lgani uchun ariza cheklovi to‘liq ishlashi uchun Upstash Redis (bepul tarif) tavsiya etiladi — docs/DEPLOY.md ga qarang.
+
+- 2026-12-15 — Lokal papka GitHub (origin/main, da3525c) bilan sinxronlandi; asadbek17-devuz ning 0344271 o‘zgarishlari endi lokalda ham bor. Eski lokal holat zaxirasi: ~/Downloads/nexvult-backup-20261215-1330.tar.gz
+
+### 2026-12-15 — Mobil moslashuv
+- PortfolioSection/Modals: filtr chiplari 44px va matn o‘raladi (320 ru), Concept belgisi 12px, "Начать проект" mobilda to‘liq kenglikda, ariza paneli tugmasi bir qatorda, showcase tablarida o‘ng fade.
+- Navbar.tsx/App.tsx: mobil menyu pastki qatori (til, tema, "Связаться") sticky va past ekranda ixcham; sarlavha tepadan siljishi qisqa ekranda kamaytirildi; tema tugmasi 44x44; landshaftda (balandlik <=500px) hero ikki ustunli va CTA birinchi ekranda.
+- CtaAndFooter va MetricsAndPartner: footer pastki qatori tor ekranda markazlashgan ustunga o‘tdi, tugmalar min 44px va gap 8px; pillar sarlavhalari 320px da sig‘adi; izometrik plitalar mobil qurilmada bosilmaydi (pillar tugmalari bilan takrorlanadi).
+- next.config.ts: dev uchun `allowedDevOrigins: ['192.168.1.11']` — telefondan lokal Wi‑Fi orqali sinash (prod'ga ta'siri yo'q).
+- Tekshiruv (2026-12-15): tsc/build o‘tdi, 320–844px da gorizontal overflow yo‘q; e2e 121 PASS / 8 FAIL (keyinroq tuzatildi — yakuniy natija pastda) (eskirgan testlar: /nope matni, services/showcase selektorlari, ochiq menyu backdrop'i hamburgerni yopadi); tuzatildi: footer havolalari tablet/landshaftda 44px. Landshaftda ikkinchi hero tugma birinchi ekrandan pastda qoldi.
+- Landshaft hero (App.tsx): 640–1023px va balandlik <=500px da ustunlar tepaga tekislandi (items-start) va haykal balandligi 50vh bilan cheklandi — ikkala CTA 844x390, 740x360, 932x430 da birinchi ekranga to‘liq sig‘adi; Navbar "Bog‘lanish" tugmasi lg dan past 44px.
+- Mavsumiy dekor mobil tekshiruvi (320–844px, 4 mavsum + /en): overflow yo‘q, dekorlar pointer-events:none, canvas lite rejimda; bahor/kuz zarralari telefonda xiraroq (alfa 0.6/0.65) va kamroq (6/5) qilindi — hero matni ustida bezovta qilmaydi.
+- tests/e2e.mjs: "404 brauzer testi" splash loader (#nx-loader, ~0.9s) ostida bosishga urinardi — endi html[data-loaded] kutiladi; /nope matn tekshiruvi "Back to home" ga o‘tkazildi (havola RSC oqimida, brauzer testi tekshiradi). Baseline (HEAD) 128 PASS/1 FAIL, yangi daraxt o‘sha 404 testidan tashqari hammasi o‘tdi.
+- Yakuniy tekshiruv (2026-12-15): barcha o‘zgarishlar bilan toza build, e2e **129 PASS / 0 FAIL**, tsc toza. Mobil audit hisobot: docs/qa/mobile-audit.md.

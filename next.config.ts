@@ -21,6 +21,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Faqat dev: telefondan lokal tarmoq orqali sinash uchun
+  allowedDevOrigins: ['192.168.1.11'],
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],

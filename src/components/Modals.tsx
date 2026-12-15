@@ -416,7 +416,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                   <button
                     type="button"
                     onClick={handleResetAndClose}
-                    className="btn-glass shrink-0 px-4 py-3 sm:py-2.5 text-[13px] sm:text-xs"
+                    className="btn-glass shrink-0 px-3 min-[400px]:px-4 py-3 sm:py-2.5 text-[13px] sm:text-xs"
                   >
                     {copy.cancel}
                   </button>
@@ -424,7 +424,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                     type="submit"
                     disabled={sending}
                     aria-busy={sending}
-                    className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 text-sm sm:text-xs disabled:cursor-wait"
+                    className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 min-[400px]:px-5 py-3 sm:py-2.5 text-[13px] min-[400px]:text-sm sm:text-xs whitespace-nowrap disabled:cursor-wait"
                   >
                     <span>{copy.submit}</span>
                     {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpRight className="w-4 h-4" />}
@@ -523,7 +523,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                 <div className="flex items-center gap-2 text-xs text-[#646B62] dark:text-[#8E968C] mb-1.5">
                   <span>{project.categoryLabel}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-[11px] font-medium text-[#3A7000] dark:text-[#B5FF1D]">
+                  <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-xs font-medium text-[#3A7000] dark:text-[#B5FF1D]">
                     {copy.conceptBadge}
                   </span>
                 </div>
@@ -671,18 +671,21 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
               </button>
             </div>
 
-            <div className="swipe-row -mx-5 px-5 flex gap-2 overflow-x-auto mb-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible sm:mb-5">
+            <div className="relative mb-4 sm:mb-5">
+            <div className="swipe-row -mx-5 px-5 pr-10 flex gap-2 overflow-x-auto sm:mx-0 sm:px-0 sm:pr-0 sm:flex-wrap sm:overflow-visible">
               {projects.map((p, idx) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   aria-pressed={activeIndex === idx}
-                  className="chip-glass shrink-0 whitespace-nowrap px-3 py-2 sm:py-1.5 rounded-full text-xs"
+                  className="chip-glass shrink-0 whitespace-nowrap px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 rounded-full text-xs"
                 >
                   {p.categoryLabel}
                 </button>
               ))}
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -right-5 w-10 bg-gradient-to-l from-white dark:from-[#0D100C] to-transparent sm:hidden" />
             </div>
 
             <AnimatePresence mode="wait">
@@ -706,7 +709,7 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-[11px] font-medium text-[#3A7000] dark:text-[#B5FF1D]">
+                      <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-xs font-medium text-[#3A7000] dark:text-[#B5FF1D]">
                         {conceptBadge}
                       </span>
                       <span className="text-xs text-[#3A7000] dark:text-[#B5FF1D] font-mono-tabular">

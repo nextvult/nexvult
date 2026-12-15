@@ -93,7 +93,7 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
                 <a
                   key={k}
                   href={`#${k}`}
-                  className="link-underline inline-flex items-center min-h-[40px] sm:min-h-[34px] w-fit"
+                  className="link-underline inline-flex items-center min-h-[44px] lg:min-h-[34px] w-fit"
                 >
                   {navCopy[k]}
                 </a>
@@ -104,34 +104,34 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
 
             {/* Bottom row */}
             <div className="pt-4 sm:pt-5 flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between text-xs text-[#8E968C]">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-0 sm:flex-nowrap sm:gap-5">
+              <div className="flex flex-col items-center text-center gap-y-1 sm:flex-row sm:flex-wrap sm:text-left sm:gap-x-5 lg:flex-nowrap">
                 <span>{footerCopy.copyright}</span>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col items-center sm:flex-row sm:gap-4">
                   <button
                     type="button"
                     onClick={() => onOpenLegal('privacy')}
-                    className="link-underline min-h-[40px] cursor-pointer"
+                    className="link-underline inline-flex items-center justify-center min-h-[44px] px-1 cursor-pointer"
                   >
                     {footerCopy.privacy}
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenLegal('terms')}
-                    className="link-underline min-h-[40px] cursor-pointer"
+                    className="link-underline inline-flex items-center justify-center min-h-[44px] px-1 cursor-pointer"
                   >
                     {footerCopy.terms}
                   </button>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                <div className="flex items-center gap-1.5" role="group" aria-label={footerCopy.themeLabel}>
+              <div className="flex flex-col items-center gap-y-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start gap-x-4">
+                <div className="flex items-center gap-2" role="group" aria-label={footerCopy.themeLabel}>
                   <button
                     type="button"
                     aria-pressed={isDark}
                     aria-label={footerCopy.darkLabel}
                     onClick={() => onToggleTheme(true)}
-                    className="chip-glass chip-glass-dark inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] rounded-full text-xs"
+                    className="chip-glass chip-glass-dark inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] min-w-[44px] lg:min-h-[40px] lg:min-w-0 rounded-full text-xs"
                   >
                     <Moon className="w-3.5 h-3.5" />
                     <span className="hidden min-[400px]:inline">{footerCopy.darkLabel}</span>
@@ -141,14 +141,14 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
                     aria-pressed={!isDark}
                     aria-label={footerCopy.lightLabel}
                     onClick={() => onToggleTheme(false)}
-                    className="chip-glass chip-glass-dark inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] rounded-full text-xs"
+                    className="chip-glass chip-glass-dark inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] min-w-[44px] lg:min-h-[40px] lg:min-w-0 rounded-full text-xs"
                   >
                     <Sun className="w-3.5 h-3.5" />
                     <span className="hidden min-[400px]:inline">{footerCopy.lightLabel}</span>
                   </button>
                 </div>
 
-                <div role="group" aria-label={footerCopy.langLabel} className="flex items-center gap-1.5">
+                <div role="group" aria-label={footerCopy.langLabel} className="flex items-center gap-2">
                   {LANGS.map((code) => {
                     const active = lang === code;
                     return (
@@ -165,7 +165,7 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
                           e.preventDefault();
                           if (!active) onChangeLang(code);
                         }}
-                        className={`chip-glass chip-glass-dark inline-flex items-center px-3 min-h-[40px] rounded-full text-xs ${
+                        className={`chip-glass chip-glass-dark inline-flex items-center px-3 min-h-[44px] min-w-[44px] lg:min-h-[40px] lg:min-w-0 rounded-full text-xs ${
                           active ? '!bg-white/[0.12] !text-[#F4F6F1]' : ''
                         }`}
                       >
@@ -176,7 +176,7 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
                 </div>
 
                 {/* Social Links — configured in data/content.ts (SITE_CONTACT) */}
-                <div className="flex items-center gap-1 text-[#C4CABF]">
+                <div className="flex items-center gap-2 text-[#C4CABF]">
                   {[
                     { href: SITE_CONTACT.telegram, label: 'Telegram', Icon: TelegramIcon },
                     { href: SITE_CONTACT.instagram, label: 'Instagram', Icon: InstagramIcon },
@@ -192,7 +192,7 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
                         target={href.startsWith('http') ? '_blank' : undefined}
                         rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
                         aria-label={label}
-                        className="icon-btn-glass chip-glass-dark w-10 h-10 rounded-xl"
+                        className="icon-btn-glass chip-glass-dark w-11 h-11 lg:w-10 lg:h-10 rounded-xl"
                       >
                         <Icon className="w-4 h-4" />
                       </a>
@@ -202,7 +202,7 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
                       type="button"
                       onClick={onStartProject}
                       aria-label={LEAVE_REQUEST[lang]}
-                      className="icon-btn-glass chip-glass-dark w-10 h-10 rounded-xl"
+                      className="icon-btn-glass chip-glass-dark w-11 h-11 lg:w-10 lg:h-10 rounded-xl"
                     >
                       <TelegramIcon className="w-4 h-4" />
                     </button>

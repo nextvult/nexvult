@@ -62,7 +62,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
           {/* Right Filter Bar + CTA */}
           <div className="lg:col-span-7 flex flex-wrap items-center justify-between lg:justify-end gap-x-4 gap-y-3">
             <div
-              className="w-full min-[480px]:w-auto grid grid-cols-2 min-[480px]:inline-flex min-[480px]:flex-wrap items-center gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.06]"
+              className="w-full min-[480px]:w-auto grid grid-cols-2 min-[480px]:inline-flex min-[480px]:flex-wrap items-stretch min-[480px]:items-center gap-1.5 min-[480px]:gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.06]"
               role="group"
               aria-label={copy.filtersLabel}
             >
@@ -74,7 +74,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setFilter(tab.id)}
-                    className="chip-glass px-3.5 py-2 text-xs rounded-full whitespace-nowrap text-center"
+                    className="chip-glass px-2.5 min-[400px]:px-3.5 py-2 min-h-[44px] lg:min-h-0 text-xs leading-tight rounded-full whitespace-normal min-[480px]:whitespace-nowrap text-center"
                   >
                     {tab.label}
                   </button>
@@ -85,7 +85,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
             <button
               type="button"
               onClick={onStartProject}
-              className="btn-glass inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs whitespace-nowrap shrink-0"
+              className="btn-glass inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs whitespace-nowrap shrink-0 w-full min-[480px]:w-auto"
             >
               <span>{copy.viewAll}</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#3A7000] dark:text-[#B5FF1D]" />
@@ -157,7 +157,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#646B62] dark:text-[#8E968C] mb-2">
                       <span>{project.categoryLabel}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-[11px] font-medium text-[#3F7A00] dark:text-[#B5FF1D]">
+                      <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-xs font-medium text-[#3F7A00] dark:text-[#B5FF1D]">
                         {copy.conceptBadge}
                       </span>
                     </div>

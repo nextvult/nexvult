@@ -83,8 +83,8 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                         key={layerIdx}
                         type="button"
                         onClick={() => setActiveLayer(layerIdx)}
-                        aria-label={partnerCopy.pillars[layerIdx]?.title}
-                        aria-pressed={isActive}
+                        aria-hidden="true"
+                        tabIndex={-1}
                         animate={{
                           y: baseOffset + activeShift,
                           scale: isActive ? 1.03 : 1,
@@ -97,7 +97,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                           zIndex: 10 - layerIdx,
                           transformOrigin: 'center center',
                         }}
-                        className="absolute w-36 h-36 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8F518] rounded-2xl"
+                        className="absolute w-36 h-36 max-lg:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8F518] rounded-2xl"
                       >
                         <div
                           className={`w-full h-full rounded-2xl border transition-all duration-300 [transform:rotateX(58deg)_rotateZ(45deg)] ${
@@ -138,7 +138,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                       delay: idx * 0.05,
                       ease: [0.16, 1, 0.3, 1],
                     }}
-                    className={`w-full h-full text-left p-3.5 sm:p-4 rounded-2xl border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8F518] ${
+                    className={`w-full h-full text-left p-3 min-[380px]:p-3.5 sm:p-4 rounded-2xl border transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8F518] ${
                       isActive
                         ? 'bg-white dark:bg-[#11150F] border-[#78CC00]/55 dark:border-[#B5FF1D]/45'
                         : 'bg-white/40 dark:bg-white/[0.02] border-black/[0.06] dark:border-white/[0.06] lg:bg-transparent lg:dark:bg-transparent lg:border-transparent lg:dark:border-transparent'
@@ -153,7 +153,7 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
                         }`}
                       />
                       <div>
-                        <h3 className="font-display text-sm sm:text-base font-semibold leading-snug text-[#0B0C0B] dark:text-[#F4F6F1] mb-1">
+                        <h3 className="font-display text-[13px] min-[380px]:text-sm sm:text-base font-semibold leading-snug break-words hyphens-auto [overflow-wrap:anywhere] text-[#0B0C0B] dark:text-[#F4F6F1] mb-1">
                           {pillar.title}
                         </h3>
                         <p className="text-xs leading-relaxed text-[#5A6058] dark:text-[#8E968C]">
