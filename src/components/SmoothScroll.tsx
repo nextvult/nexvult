@@ -21,8 +21,8 @@ export function SmoothScroll({ paused = false }: { paused?: boolean }) {
     import('lenis').then(({ default: Lenis }) => {
     if (cancelled) return;
     const lenis = new Lenis({
-      lerp: 0.08,
-      wheelMultiplier: 0.85,
+      lerp: 0.1,
+      wheelMultiplier: 0.9,
       smoothWheel: true,
       syncTouch: false,
     });
@@ -54,8 +54,9 @@ export function SmoothScroll({ paused = false }: { paused?: boolean }) {
       // is needed. If the mobile menu is open, wait for it to collapse
       // (it shifts the layout) before measuring the target.
       const go = () => {
-        if (hash === '#home') lenis.scrollTo(0);
-        else lenis.scrollTo(target as HTMLElement, { offset: 0 });
+        const opts = { offset: 0, duration: 1.05, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
+        if (hash === '#home') lenis.scrollTo(0, opts);
+        else lenis.scrollTo(target as HTMLElement, opts);
       };
       if (document.getElementById('mobile-nav')) setTimeout(go, 280);
       else go();
