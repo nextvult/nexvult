@@ -520,13 +520,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
             <div className="px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8 space-y-4 sm:space-y-6">
               <div>
-                <div className="flex items-center gap-2 text-xs text-[#646B62] dark:text-[#8E968C] mb-1.5">
-                  <span>{project.categoryLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-xs font-medium text-[#3A7000] dark:text-[#B5FF1D]">
-                    {copy.conceptBadge}
-                  </span>
-                </div>
+                <span className="card-meta text-[#646B62] dark:text-[#8E968C]">
+                  {project.categoryLabel}
+                </span>
                 <h3 id={titleId} className="font-display text-xl sm:text-2xl font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
                   {project.title}
                 </h3>
@@ -597,7 +593,6 @@ interface ShowcaseModalProps {
   title: string;
   subtitle: string;
   ctaLabel: string;
-  conceptBadge: string;
   onStartProject: () => void;
 }
 
@@ -609,7 +604,6 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
   title,
   subtitle,
   ctaLabel,
-  conceptBadge,
   onStartProject,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -708,17 +702,15 @@ export const ShowcaseModal: React.FC<ShowcaseModalProps> = ({
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-xs font-medium text-[#3A7000] dark:text-[#B5FF1D]">
-                        {conceptBadge}
-                      </span>
-                      <span className="text-xs text-[#3A7000] dark:text-[#B5FF1D] font-mono-tabular">
-                        {current.impactMetric}
-                      </span>
-                    </div>
-                    <div className="font-display text-lg font-semibold text-[#0B0C0B] dark:text-[#F4F6F1]">
+                    <span className="card-meta text-[#646B62] dark:text-[#8E968C]">
+                      {current.categoryLabel}
+                    </span>
+                    <div className="font-display text-lg font-semibold text-[#0B0C0B] dark:text-[#F4F6F1] mt-1">
                       {current.title}
                     </div>
+                    <span className="font-mono-tabular text-[11px] font-medium tracking-wide text-[#3A7000] dark:text-[#B5FF1D] mt-1 inline-block">
+                      {current.impactMetric}
+                    </span>
                   </div>
                   <button
                     type="button"

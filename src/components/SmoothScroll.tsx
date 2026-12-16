@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import { focusSection, parseSectionHash, sectionScrollTop, writeSectionHash } from '../lib/sections';
 
 /** Slow, buttery wheel scrolling (desktop). Touch keeps native scrolling. Skipped for reduced motion. */
 export function SmoothScroll({ paused = false }: { paused?: boolean }) {
@@ -41,30 +42,17 @@ export function SmoothScroll({ paused = false }: { paused?: boolean }) {
       const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
       if (!a) return;
       const hash = a.getAttribute('href') || '';
-      if (hash.length < 2) return;
-      let target: Element | null = null;
-      try {
-        target = document.querySelector(decodeURIComponent(hash));
-      } catch {
-        return;
-      }
-      if (!target) return;
+      const id = parseSectionHash(hash);
+      if (!id) return;
       e.preventDefault();
-      // Lenis honours the sections' CSS scroll-margin-top (--header-offset), so no extra offset
-      // is needed. If the mobile menu is open, wait for it to collapse
-      // (it shifts the layout) before measuring the target.
+      writeSectionHash(id, 'push');
       const go = () => {
-        const opts = { offset: 0, duration: 1.05, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
-        if (hash === '#home') lenis.scrollTo(0, opts);
-        else lenis.scrollTo(target as HTMLElement, opts);
+        const opts = { duration: 1.05, easing: (t: number) => 1 - Math.pow(1 - t, 3) };
+        lenis.scrollTo(sectionScrollTop(id), opts);
+        focusSection(id);
       };
       if (document.getElementById('mobile-nav')) setTimeout(go, 280);
       else go();
-      history.pushState(null, '', hash);
-      if (target instanceof HTMLElement && target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
-        target.setAttribute('tabindex', '-1');
-      }
-      (target as HTMLElement).focus?.({ preventScroll: true });
     };
     document.addEventListener('click', onClick);
 

@@ -7,6 +7,17 @@ import { motion, MotionConfig, useScroll, useSpring } from 'motion/react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import { Lang, LANGS, ProjectItem, SITE_COPY } from './data/content';
 import { langPath } from './data/seo';
+import {
+  SectionId,
+  SECTION_HASH_EVENT,
+  SECTION_IDS,
+  focusSection,
+  getVisibleSection,
+  parseSectionHash,
+  sectionHash,
+  sectionScrollTop,
+  writeSectionHash,
+} from './lib/sections';
 import { Navbar } from './components/Navbar';
 import { SeasonBackground } from './components/seasons';
 import { HeroSculpture } from './components/HeroSculpture';
@@ -23,16 +34,25 @@ const SKIP: Record<Lang, string> = { uz: 'Asosiy kontentga o‘tish', ru: 'Пе�
 
 // Survives App remounts caused by client-side language navigation (not used during hydration).
 let lastIsDark: boolean | null = null;
-let lastActiveSection = 'home';
+let lastActiveSection: SectionId = 'home';
+let skipLangHashScroll: { url: string; until: number } | null = null;
 
 // A pending language switch: resolved once the new language has committed to the DOM,
 // so the View Transition snapshots the old and the new page.
 let pendingLangSwap: { lang: Lang; done: () => void } | null = null;
 
+function isSuppressedLangHash(): boolean {
+  const skip = skipLangHashScroll;
+  if (!skip || Date.now() > skip.until) return false;
+  return window.location.pathname + window.location.search + window.location.hash === skip.url;
+}
+
 export default function App({ lang }: { lang: Lang }) {
   const router = useRouter();
   const [isDark, setIsDark] = useState(() => lastIsDark ?? true);
-  const [activeSection, setActiveSection] = useState(() => lastActiveSection);
+  const [activeSection, setActiveSection] = useState<SectionId>(() => lastActiveSection);
+  const activeSectionRef = useRef<SectionId>(lastActiveSection);
+  const hashRef = useRef('');
 
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
@@ -45,6 +65,18 @@ export default function App({ lang }: { lang: Lang }) {
   const copy = SITE_COPY[lang];
 
   const [prefsLoaded, setPrefsLoaded] = useState(false);
+
+  const applyActive = useCallback((id: SectionId, syncHash = true) => {
+    const hash = sectionHash(id);
+    if (syncHash && window.location.hash !== hash) {
+      writeSectionHash(id, 'replace');
+      hashRef.current = hash;
+    }
+    if (activeSectionRef.current === id) return;
+    activeSectionRef.current = id;
+    lastActiveSection = id;
+    setActiveSection(id);
+  }, []);
 
   // Restore saved theme (the inline script in layout already painted the right theme)
   useEffect(() => {
@@ -93,7 +125,7 @@ export default function App({ lang }: { lang: Lang }) {
   }, []);
 
   // Language switch = client-side navigation to the language's URL (/, /ru, /en), keeping the
-  // query (e.g. ?season=) and the scroll position. Wrapped in a View Transition (blur crossfade);
+  // query, section hash and scroll position. Wrapped in a View Transition (blur crossfade);
   // CSS-class fallback without the API.
   const changeLang = useCallback(
     (next: Lang) => {
@@ -101,7 +133,8 @@ export default function App({ lang }: { lang: Lang }) {
       try {
         localStorage.setItem('nexvult-lang', next);
       } catch {}
-      const href = langPath(next) + window.location.search;
+      const href = langPath(next) + window.location.search + window.location.hash;
+      if (window.location.hash) skipLangHashScroll = { url: href, until: Date.now() + 2000 };
       const navigate = () => router.push(href, { scroll: false });
       const root = document.documentElement;
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -169,33 +202,71 @@ export default function App({ lang }: { lang: Lang }) {
     };
   }, [anyModalOpen]);
 
-  // Track visible section for Navbar active underline
   useEffect(() => {
-    const sectionIds = ['home', 'services', 'portfolio', 'about', 'process', 'faq', 'contact'];
-    const observers: IntersectionObserver[] = [];
+    let raf = 0;
 
-    sectionIds.forEach((id) => {
+    const measure = () => {
+      applyActive(getVisibleSection());
+    };
+    const schedule = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
+    };
+    const goToHash = (behavior: ScrollBehavior, withFocus: boolean) => {
+      const id = parseSectionHash(window.location.hash);
+      if (!id) return;
+      window.scrollTo({ top: sectionScrollTop(id), behavior });
+      applyActive(id, false);
+      if (withFocus) focusSection(id);
+    };
+    const onHistoryChange = () => {
+      const hash = window.location.hash;
+      if (hash === hashRef.current) return;
+      hashRef.current = hash;
+      if (isSuppressedLangHash()) return;
+      goToHash('smooth', true);
+    };
+    const onSectionHashChange = (event: Event) => {
+      const id = (event as CustomEvent<SectionId>).detail;
+      hashRef.current = sectionHash(id);
+      applyActive(id, false);
+    };
+
+    if (isSuppressedLangHash()) {
+      skipLangHashScroll = null;
+      hashRef.current = window.location.hash;
+      measure();
+    } else if (parseSectionHash(window.location.hash)) goToHash('auto', false);
+    else measure();
+
+    const observer = new IntersectionObserver(schedule, {
+      rootMargin: '-25% 0px -60% 0px',
+      threshold: [0, 0.25, 0.5, 1],
+    });
+    SECTION_IDS.forEach((id) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              lastActiveSection = id;
-              setActiveSection(id);
-            }
-          });
-        },
-        { rootMargin: '-35% 0px -50% 0px', threshold: 0.05 },
-      );
-      observer.observe(el);
-      observers.push(observer);
+      if (el) observer.observe(el);
     });
 
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hashchange', onHistoryChange);
+    window.addEventListener('popstate', onHistoryChange);
+    window.addEventListener(SECTION_HASH_EVENT, onSectionHashChange);
+
     return () => {
-      observers.forEach((o) => o.disconnect());
+      if (raf) cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('hashchange', onHistoryChange);
+      window.removeEventListener('popstate', onHistoryChange);
+      window.removeEventListener(SECTION_HASH_EVENT, onSectionHashChange);
     };
-  }, []);
+  }, [applyActive]);
 
   // Top reading progress bar
   const { scrollYProgress } = useScroll();
@@ -392,7 +463,6 @@ export default function App({ lang }: { lang: Lang }) {
           title={copy.modal.demoTitle}
           subtitle={copy.modal.demoSubtitle}
           ctaLabel={copy.hero.primaryCta}
-          conceptBadge={copy.portfolioSection.conceptBadge}
           onStartProject={() => openInquiryWithService()}
         />
 

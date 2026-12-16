@@ -7,10 +7,11 @@ import { NexvultLogo } from './NexvultLogo';
 import { SeasonHeaderEdge, SeasonLogoAccent } from './seasons';
 import { LANGS, LANG_LABELS, Lang, SiteCopy } from '../data/content';
 import { langPath } from '../data/seo';
+import { SectionId, focusSection, parseSectionHash, sectionScrollTop, writeSectionHash } from '../lib/sections';
 
 interface NavbarProps {
   copy: SiteCopy['nav'];
-  activeSection: string;
+  activeSection: SectionId;
   onOpenInquiry: () => void;
   isDark: boolean;
   onToggleTheme: (next: boolean) => void;
@@ -153,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const links = [
+  const links: { id: SectionId; label: string; href: string }[] = [
     { id: 'home', label: copy.home, href: '#home' },
     { id: 'services', label: copy.services, href: '#services' },
     { id: 'portfolio', label: copy.portfolio, href: '#portfolio' },
@@ -162,8 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'faq', label: copy.faq, href: '#faq' },
     { id: 'contact', label: copy.contact, href: '#contact' },
   ];
-  const desktopIds = ['services', 'portfolio', 'faq', 'contact'];
-  const desktopLinks = links.filter((l) => desktopIds.includes(l.id));
+  const desktopLinks = links;
 
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -240,36 +240,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [mobileOpen]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    const reduced = prefersReduced();
-    const lenisActive = !reduced && window.matchMedia('(pointer: fine)').matches;
-    closeMenu();
-    // Desktop pointers: SmoothScroll (Lenis) intercepts anchor clicks itself, so do not double-handle.
-    if (lenisActive) return;
+    const id = parseSectionHash(href);
+    if (!id) return;
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    let target: HTMLElement | null = null;
-    try {
-      target = document.querySelector<HTMLElement>(decodeURIComponent(href));
-    } catch {
-      return;
-    }
-    if (!target) return;
+    closeMenu();
+    const reduced = prefersReduced();
+    if (!reduced && window.matchMedia('(pointer: fine)').matches) return;
     e.preventDefault();
-    const el = target;
-    // The menu overlays the page (no layout shift), so scroll right away: one frame lets React
-    // release the scroll lock first.
+    writeSectionHash(id, 'push');
     requestAnimationFrame(() => {
-      let top = 0;
-      if (href !== '#home') {
-        const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-        const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
-        // Full-screen sections (.screen) pad their own top under the header: align them to the viewport top
-        const offset = el.classList.contains('screen') ? 0 : margin > 0 ? margin : headerBottom + 16;
-        top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
-      }
-      window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
-      history.replaceState(null, '', href);
-      if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-      el.focus?.({ preventScroll: true });
+      window.scrollTo({ top: sectionScrollTop(id), behavior: reduced ? 'auto' : 'smooth' });
+      focusSection(id);
     });
   };
 
@@ -336,6 +317,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Brand */}
         <a
           href="#home"
+          onClick={(e) => handleLinkClick(e, '#home')}
           className={`nv-logo-hover group inline-flex items-center min-h-11 rounded-full px-1.5 min-[360px]:px-2 -mx-0.5 shrink-0 ${FOCUS_RING}`}
           aria-label={t('NEXVULT bosh sahifa', 'NEXVULT — главная', 'NEXVULT Home')}
         >
@@ -348,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Desktop navigation: a lime blade slides under the active link */}
         <nav
-          className="hidden lg:flex items-center gap-0.5 xl:gap-2 ml-auto"
+          className="hidden lg:flex items-center gap-0.5 xl:gap-1.5 ml-auto"
           aria-label={t('Asosiy navigatsiya', 'Основная навигация', 'Primary Navigation')}
           onMouseLeave={() => setHovered(null)}
         >
@@ -359,11 +341,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 key={link.id}
                 href={link.href}
-                aria-current={isActive ? 'true' : undefined}
+                onClick={(e) => handleLinkClick(e, link.href)}
+                aria-current={isActive ? 'location' : undefined}
                 onMouseEnter={() => setHovered(link.id)}
                 onFocus={() => setHovered(link.id)}
                 onBlur={() => setHovered(null)}
-                className={`relative isolate inline-flex items-center h-10 px-3 xl:px-4 text-sm font-medium whitespace-nowrap shrink-0 rounded-lg transition-colors duration-200 ${FOCUS_RING} ${
+                className={`relative isolate inline-flex items-center h-10 px-2.5 xl:px-3.5 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 rounded-lg transition-colors duration-200 ${FOCUS_RING} ${
                   isActive
                     ? 'text-[#0B0C0B] dark:text-[#F4F6F1]'
                     : 'text-[#545A52] hover:text-[#0B0C0B] dark:text-[#9AA198] dark:hover:text-[#F4F6F1]'
@@ -492,7 +475,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={link.id}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  aria-current={isActive ? 'true' : undefined}
+                  aria-current={isActive ? 'location' : undefined}
                   className={`group flex items-center gap-3.5 min-h-[52px] [@media(max-height:640px)]:min-h-[44px] px-3 -mx-1 rounded-2xl touch-manipulation transition-colors duration-150 ${FOCUS_RING} ${
                     isActive
                       ? 'bg-[#B5FF1D]/[0.18] dark:bg-[#B5FF1D]/[0.08]'

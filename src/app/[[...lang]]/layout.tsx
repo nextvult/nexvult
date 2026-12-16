@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Manrope, Onest } from 'next/font/google';
+import { Geist_Mono, Inter, Manrope } from 'next/font/google';
 import { LANGS } from '@/data/content';
 import { SITE_URL } from '@/data/seo';
 import { resolveLang } from './lang';
@@ -9,9 +9,9 @@ import '../transitions.css';
 import '../winter.css';
 
 // One pair covers Latin + Cyrillic for uz/ru/en (no per-language font switching).
-// Body/UI: Manrope (variable). Display: Onest (variable).
-const sans = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font-golos', display: 'swap' });
-const display = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-unbounded', display: 'swap' });
+// Body/UI: Inter (variable). Display: Manrope (variable).
+const sans = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' });
+const display = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font-manrope', display: 'swap' });
 const mono = Geist_Mono({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-geist-mono',

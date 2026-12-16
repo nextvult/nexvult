@@ -39,13 +39,13 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
           >
             <div className="flex items-center gap-3 mb-4">
               <span className="w-6 h-[2px] bg-[#69B500] dark:bg-[#B5FF1D]" aria-hidden="true" />
-              <span className="text-xs font-semibold tracking-wide text-[#3A7000] dark:text-[#B5FF1D]">
+              <span className="eyebrow text-[#3A7000] dark:text-[#B5FF1D]">
                 {copy.kicker}
               </span>
             </div>
 
             <h2
-              className="font-display text-[26px] sm:text-4xl lg:text-[38px] xl:text-[42px] font-semibold tracking-tight leading-[1.12] text-[#0B0C0B] dark:text-[#F4F6F1] mb-4"
+              className="section-title text-[#0B0C0B] dark:text-[#F4F6F1] mb-4"
               style={{ textWrap: 'balance' }}
             >
               {copy.title}{' '}
@@ -54,7 +54,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
               </span>
             </h2>
 
-            <p className="text-base leading-relaxed text-[#525850] dark:text-[#98A096] max-w-md">
+            <p className="section-subtitle text-[#525850] dark:text-[#98A096]">
               {copy.subtitle}
             </p>
           </motion.div>
@@ -154,15 +154,11 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                 {/* Card Copy & Unboxed Metadata */}
                 <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3 sm:gap-4">
                   <div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#646B62] dark:text-[#8E968C] mb-2">
-                      <span>{project.categoryLabel}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center rounded-full border border-[#69B500]/40 dark:border-[#B5FF1D]/35 bg-[#B5FF1D]/15 px-2 py-0.5 text-xs font-medium text-[#3F7A00] dark:text-[#B5FF1D]">
-                        {copy.conceptBadge}
-                      </span>
-                    </div>
+                    <span className="card-meta text-[#646B62] dark:text-[#8E968C]">
+                      {project.categoryLabel}
+                    </span>
 
-                    <h3 className="font-display text-base font-semibold text-[#0B0C0B] dark:text-[#F4F6F1] card-title leading-snug mb-2 text-balance">
+                    <h3 className="card-title text-[#0B0C0B] dark:text-[#F4F6F1] mt-2 mb-2 text-balance">
                       <button
                         type="button"
                         onClick={() => onSelectProject(project)}
@@ -172,13 +168,13 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                       </button>
                     </h3>
 
-                    <p className="text-xs leading-relaxed text-[#5A6058] dark:text-[#8A9288] line-clamp-2">
+                    <p className="card-summary text-[#5A6058] dark:text-[#8A9288] line-clamp-2">
                       {project.summary}
                     </p>
                   </div>
 
                   <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-2">
-                    <span className="font-mono-tabular text-xs font-medium text-[#3A7000] dark:text-[#B5FF1D]">
+                    <span className="font-mono-tabular text-[11px] font-medium tracking-wide text-[#3A7000] dark:text-[#B5FF1D]">
                       {project.impactMetric}
                     </span>
                     <ArrowRight aria-hidden="true" className="w-4 h-4 text-[#3A7000] dark:text-[#B5FF1D] shrink-0" />

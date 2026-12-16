@@ -28,6 +28,7 @@ html section[id] { scroll-margin-top: var(--header-offset); }
   display: flex;
   flex-direction: column;
   justify-content: center;
+  scroll-margin-top: 0;
 }
 html section.screen {
   min-height: 100vh;

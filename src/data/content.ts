@@ -76,7 +76,6 @@ export interface SiteCopy {
     titleAccent: string;
     subtitle: string;
     viewAll: string;
-    conceptBadge: string;
     filtersLabel: string;
     filters: { id: 'all' | 'crm' | 'mobile' | 'ecommerce'; label: string }[];
     items: ProjectItem[];
@@ -216,13 +215,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
     },
     portfolioSection: {
-      kicker: 'Concept work',
-      title: 'Concept projects.',
-      titleAccent: 'Sample work.',
+      kicker: 'Selected work',
+      title: 'Concept',
+      titleAccent: 'projects',
       subtitle:
-        'NEXVULT is a new team. These are concept and demo projects that show what we can build for web, mobile and CRM.',
+        'Creative concepts and sample projects built across different areas. Each one demonstrates design, functionality and a thoughtful approach.',
       viewAll: 'Start a project',
-      conceptBadge: 'Concept',
       filtersLabel: 'Project categories',
       filters: [
         { id: 'all', label: 'All work' },
@@ -232,7 +230,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
       challengeLabel: 'Challenge',
       solutionLabel: 'Solution',
-      resultsLabel: 'What this concept demonstrates',
+      resultsLabel: 'What this project demonstrates',
       startSimilarCta: 'Build a similar project',
       items: [
         {
@@ -240,7 +238,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Synthesis Fintech & Treasury CRM',
           category: 'crm',
           categoryLabel: 'CRM & SaaS',
-          impactMetric: 'Concept · CRM dashboard',
+          impactMetric: 'CRM dashboard',
           image: '/images/project_fintech_crm_1797249825403.jpg',
           summary:
             'Concept for a real-time revenue analytics and client portfolio CRM for multi-currency financial teams.',
@@ -256,7 +254,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Nova Workforce & Wellness App',
           category: 'mobile',
           categoryLabel: 'Mobile app',
-          impactMetric: 'Concept · Mobile app',
+          impactMetric: 'Mobile app',
           image: '/images/project_mobile_app_1797249825112.jpg',
           summary:
             'Concept for a cross-platform iOS and Android wellness companion with offline sync and team habit tracking.',
@@ -272,7 +270,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Onyx Audio Flagship Storefront',
           category: 'ecommerce',
           categoryLabel: 'E-commerce',
-          impactMetric: 'Concept · Online store',
+          impactMetric: 'Online store',
           image: '/images/project_ecommerce_platform_1797249825782.jpg',
           summary:
             'Concept for a high-contrast headless store for studio audio hardware with instant variant previews.',
@@ -288,7 +286,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'LogiTrack Dispatch & Order CRM',
           category: 'crm',
           categoryLabel: 'Enterprise ERP',
-          impactMetric: 'Concept · ERP system',
+          impactMetric: 'ERP system',
           image: '/images/project_enterprise_erp_1797249828525.jpg',
           summary:
             'Concept for a production, shipment routing and warehouse KPI platform for multiple regional hubs.',
@@ -477,13 +475,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
     },
     portfolioSection: {
-      kicker: 'Konsept ishlar',
-      title: 'Konsept loyihalar.',
-      titleAccent: 'Namunaviy ishlar.',
+      kicker: 'Namunalar',
+      title: 'Konsept',
+      titleAccent: 'loyihalar',
       subtitle:
-        'NEXVULT yangi jamoa. Bular veb, mobil va CRM yo‘nalishida nimalar yarata olishimizni ko‘rsatuvchi konsept va demo loyihalar.',
+        'Turli yo‘nalishlarda ishlab chiqilgan ijodiy konseptlar va namunaviy loyihalar. Har bir ish dizayn, funksionallik va kreativ yondashuvni namoyish etadi.',
       viewAll: 'Loyihani boshlash',
-      conceptBadge: 'Konsept ish',
       filtersLabel: 'Loyiha toifalari',
       filters: [
         { id: 'all', label: 'Barchasi' },
@@ -493,7 +490,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
       challengeLabel: 'Muammo',
       solutionLabel: 'Yechim',
-      resultsLabel: 'Bu konsept nimani ko‘rsatadi',
+      resultsLabel: 'Loyihada ko‘rsatilganlar',
       startSimilarCta: 'Shunga o‘xshash loyiha',
       items: [
         {
@@ -501,7 +498,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Synthesis Fintech va Moliya CRM',
           category: 'crm',
           categoryLabel: 'CRM va SaaS',
-          impactMetric: 'Konsept · CRM dashboard',
+          impactMetric: 'CRM dashboard',
           image: '/images/project_fintech_crm_1797249825403.jpg',
           summary:
             'Ko‘p valyutali moliyaviy jamoalar uchun real vaqt daromad tahlili va mijozlar portfelini boshqarish CRM konsepti.',
@@ -517,7 +514,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Nova Jamoaviy Nazorat Mobil Ilovasi',
           category: 'mobile',
           categoryLabel: 'Mobil ilova',
-          impactMetric: 'Konsept · Mobil ilova',
+          impactMetric: 'Mobil ilova',
           image: '/images/project_mobile_app_1797249825112.jpg',
           summary:
             'Oflayn rejim va jamoaviy odatlar nazoratiga ega iOS va Android mobil ilova konsepti.',
@@ -533,7 +530,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Onyx Audio Onlayn Do‘kon Platformasi',
           category: 'ecommerce',
           categoryLabel: 'Onlayn do‘kon',
-          impactMetric: 'Konsept · Onlayn do‘kon',
+          impactMetric: 'Onlayn do‘kon',
           image: '/images/project_ecommerce_platform_1797249825782.jpg',
           summary:
             'Audio texnika uchun tez yuklanadigan headless onlayn do‘kon konsepti.',
@@ -549,7 +546,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'LogiTrack Logistika va Buyurtma CRM',
           category: 'crm',
           categoryLabel: 'Korporativ ERP',
-          impactMetric: 'Konsept · ERP tizim',
+          impactMetric: 'ERP tizim',
           image: '/images/project_enterprise_erp_1797249828525.jpg',
           summary:
             'Ishlab chiqarish, yetkazib berish va ombor KPI larini yagona boshqaruv markaziga birlashtiruvchi ERP konsepti.',
@@ -738,13 +735,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
     },
     portfolioSection: {
-      kicker: 'Концептуальные работы',
-      title: 'Концептуальные проекты.',
-      titleAccent: 'Примеры работ.',
+      kicker: 'Примеры работ',
+      title: 'Концептные',
+      titleAccent: 'проекты',
       subtitle:
-        'NEXVULT — новая команда. Это концептуальные и демонстрационные проекты, которые показывают, что мы можем создать в направлениях веб, мобильных приложений и CRM.',
+        'Креативные концепты и демонстрационные проекты в разных направлениях. Каждая работа показывает дизайн, функциональность и творческий подход.',
       viewAll: 'Начать проект',
-      conceptBadge: 'Концепт',
       filtersLabel: 'Категории проектов',
       filters: [
         { id: 'all', label: 'Все работы' },
@@ -754,7 +750,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
       challengeLabel: 'Задача',
       solutionLabel: 'Решение',
-      resultsLabel: 'Что показывает этот концепт',
+      resultsLabel: 'Что показывает проект',
       startSimilarCta: 'Заказать похожий проект',
       items: [
         {
@@ -762,7 +758,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Synthesis Fintech и финансовая CRM',
           category: 'crm',
           categoryLabel: 'CRM и SaaS',
-          impactMetric: 'Концепт · CRM-дашборд',
+          impactMetric: 'CRM-дашборд',
           image: '/images/project_fintech_crm_1797249825403.jpg',
           summary:
             'Концепт CRM для аналитики доходов в реальном времени и управления клиентским портфелем в мультивалютных финансовых командах.',
@@ -778,7 +774,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Nova — мобильное приложение для командного контроля',
           category: 'mobile',
           categoryLabel: 'Мобильное приложение',
-          impactMetric: 'Концепт · Мобильное приложение',
+          impactMetric: 'Мобильное приложение',
           image: '/images/project_mobile_app_1797249825112.jpg',
           summary:
             'Концепт мобильного приложения для iOS и Android с офлайн-режимом и отслеживанием командных привычек.',
@@ -794,7 +790,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Onyx Audio — платформа интернет-магазина',
           category: 'ecommerce',
           categoryLabel: 'Интернет-магазин',
-          impactMetric: 'Концепт · Интернет-магазин',
+          impactMetric: 'Интернет-магазин',
           image: '/images/project_ecommerce_platform_1797249825782.jpg',
           summary:
             'Концепт быстрого headless-интернет-магазина аудиотехники.',
@@ -810,7 +806,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'LogiTrack — CRM для логистики и заказов',
           category: 'crm',
           categoryLabel: 'Корпоративная ERP',
-          impactMetric: 'Концепт · ERP-система',
+          impactMetric: 'ERP-система',
           image: '/images/project_enterprise_erp_1797249828525.jpg',
           summary:
             'Концепт ERP, объединяющей производство, доставку и складские KPI в едином центре управления.',
