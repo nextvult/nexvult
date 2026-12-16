@@ -17,6 +17,9 @@
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
+  html.lenis {
+    scroll-behavior: auto;
+  }
 
 
   /* Visible keyboard focus everywhere (mouse clicks stay clean) */
