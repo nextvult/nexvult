@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Geist_Mono, Manrope, Onest } from 'next/font/google';
+import { Geist_Mono, Golos_Text, Unbounded } from 'next/font/google';
 import { LANGS } from '@/data/content';
 import { SITE_URL } from '@/data/seo';
 import { resolveLang } from './lang';
@@ -8,25 +8,19 @@ import '../liquid.css';
 import '../transitions.css';
 import '../winter.css';
 
-const sans = Onest({ subsets: ['latin', 'latin-ext', 'cyrillic'], variable: '--font-onest', display: 'swap' });
-const display = Bricolage_Grotesque({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-bricolage',
-  display: 'swap',
-});
-// Bricolage Grotesque has no Cyrillic; Manrope (extra-bold geometric grotesque) is used for ru headings.
-const displayRu = Manrope({
-  subsets: ['cyrillic'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display-ru',
-  display: 'swap',
-  preload: false,
-});
+// One pair covers Latin + Cyrillic for uz/ru/en (no per-language font switching).
+// Body/UI: Golos Text (variable 400–900). Display: Unbounded (variable 200–900); heading weight,
+// tracking and size are tuned in globals.css because Unbounded is a wide face.
+// `subsets` only decides what is preloaded: the generated CSS still contains every subset
+// (cyrillic, latin-ext) behind unicode-range, so /ru downloads cyrillic on demand. Uzbek's
+// o‘/g‘ use U+2018 (and U+02BB where typed), both inside the latin subset.
+const sans = Golos_Text({ subsets: ['latin'], variable: '--font-golos', display: 'swap' });
+const display = Unbounded({ subsets: ['latin'], variable: '--font-unbounded', display: 'swap' });
 const mono = Geist_Mono({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-geist-mono',
   display: 'swap',
+  preload: false, // only used for small numerals below the fold
 });
 
 // uz is served at "/" (empty optional catch-all), ru and en at "/ru" and "/en".
@@ -42,7 +36,15 @@ const yandexVerification = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: 'NEXVULT',
-  robots: { index: true, follow: true },
+  authors: [{ name: 'NEXVULT', url: SITE_URL }],
+  creator: 'NEXVULT',
+  publisher: 'NEXVULT',
+  category: 'technology',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
   formatDetection: { telephone: false },
   ...(googleVerification || yandexVerification
     ? {
@@ -81,7 +83,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[[.
   return (
     <html
       lang={lang}
-      className={`dark ${sans.variable} ${display.variable} ${displayRu.variable} ${mono.variable}`}
+      className={`dark ${sans.variable} ${display.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

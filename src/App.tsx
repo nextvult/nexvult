@@ -241,8 +241,8 @@ export default function App({ lang }: { lang: Lang }) {
 
         <main id="main" className="relative z-10">
           {/* Section 1: Hero */}
-          <section id="home" className="relative pt-6 pb-0 sm:pt-16 sm:pb-4 lg:pt-16 lg:pb-0 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pt-4 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pb-4">
-            <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+          <section id="home" className="screen-hero relative pt-6 pb-4 sm:py-10 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pt-4 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:pb-4">
+            <div className="w-full mx-auto max-w-[1240px] px-5 sm:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-10 lg:gap-8 items-center [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:items-start [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:grid-cols-2 [@media(max-height:500px)_and_(min-width:640px)_and_(max-width:1023px)]:gap-6">
                 {/* Left Hero Copy */}
                 <div className="lg:col-span-6">
@@ -346,6 +346,9 @@ export default function App({ lang }: { lang: Lang }) {
           />
 
           <FaqSection lang={lang} onStartProject={() => openInquiryWithService()} />
+
+          {/* Last screen: contact block + footer */}
+          <div className="screen-last">
           <ContactSection lang={lang} onStartProject={() => openInquiryWithService()} />
 
           {/* Footer */}
@@ -359,6 +362,7 @@ export default function App({ lang }: { lang: Lang }) {
             onStartProject={() => openInquiryWithService()}
             onOpenLegal={(type) => setLegalType(type)}
           />
+          </div>
         </main>
         </div>
 

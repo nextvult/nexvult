@@ -13,8 +13,8 @@ export function FaqSection({ lang, onStartProject }: { lang: Lang; onStartProjec
   const uid = useId();
 
   return (
-    <section id="faq" className="relative py-10 sm:py-24">
-      <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+    <section id="faq" className="screen relative">
+      <div className="w-full mx-auto max-w-[1240px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12">
           <motion.div
             initial={{ opacity: 0, y: 16 }}

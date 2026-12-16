@@ -50,8 +50,8 @@ export function ContactSection({ lang, onStartProject }: { lang: Lang; onStartPr
   ];
 
   return (
-    <section id="contact" className="relative py-14 sm:py-24">
-      <div className="container mx-auto max-w-[1240px] px-5 sm:px-8">
+    <section id="contact" className="screen relative">
+      <div className="container w-full mx-auto max-w-[1240px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12">
           <motion.div
             initial={{ opacity: 0, y: 12 }}

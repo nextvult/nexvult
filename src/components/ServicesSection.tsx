@@ -37,8 +37,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   const [activeId, setActiveId] = useState<string | null>(copy.items[0].id);
 
   return (
-    <section id="services" className="relative py-10 sm:py-24">
-      <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+    <section id="services" className="screen relative">
+      <div className="w-full mx-auto max-w-[1240px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12 items-start">
           <motion.div
             initial={{ opacity: 0, y: 12 }}

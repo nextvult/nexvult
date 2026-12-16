@@ -15,6 +15,20 @@ export function langUrl(lang: Lang): string {
   return lang === DEFAULT_LANG ? `${SITE_URL}/` : `${SITE_URL}/${lang}`;
 }
 
+/**
+ * Date the page content last changed meaningfully (YYYY-MM-DD). Used for sitemap lastModified and
+ * WebPage.dateModified, so a rebuild alone does not tell crawlers the page changed. Bump it when
+ * copy, services or FAQ change.
+ */
+export const CONTENT_UPDATED = '2026-12-16';
+
+/** Working hours as shown in the Contact section (Mon–Sat, 9:00–19:00), for structured data. */
+export const OPENING_HOURS = {
+  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  opens: '09:00',
+  closes: '19:00',
+};
+
 /** BCP 47 tags used in hreflang / inLanguage. */
 export const HREFLANG: Record<Lang, string> = { uz: 'uz', ru: 'ru', en: 'en' };
 

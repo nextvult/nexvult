@@ -2,10 +2,12 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: '/',
     name: 'NEXVULT',
     short_name: 'NEXVULT',
     description:
       'Veb-saytlar, mobil ilovalar va maxsus CRM tizimlarini ishlab chiqadigan IT studiya.',
+    lang: 'uz',
     start_url: '/',
     display: 'standalone',
     background_color: '#060806',

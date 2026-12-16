@@ -26,8 +26,8 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
   return (
     <>
       {/* Section 6: Why Choose Us + Interactive Isometric Glass Architecture */}
-      <section id="about" className="relative py-14 sm:py-24 border-t border-black/[0.06] dark:border-white/[0.06]">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+      <section id="about" className="screen relative border-t border-black/[0.06] dark:border-white/[0.06]">
+        <div className="w-full mx-auto max-w-[1240px] px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-12 lg:gap-8 items-center">
             {/* Left Intro */}
             <motion.div
@@ -170,8 +170,8 @@ export const MetricsAndPartner: React.FC<MetricsAndPartnerProps> = ({
       </section>
 
       {/* Section 7: 4-Step Delivery Process */}
-      <section id="process" className="relative py-14 sm:py-20 lg:py-24 border-t border-black/[0.06] dark:border-white/[0.06]">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+      <section id="process" className="screen relative border-t border-black/[0.06] dark:border-white/[0.06]">
+        <div className="w-full mx-auto max-w-[1240px] px-5 sm:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-6 mb-8 sm:mb-12">
             <div>
               <div className="flex items-center gap-3 mb-3">

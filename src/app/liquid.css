@@ -8,6 +8,51 @@ html section[id] { scroll-margin-top: var(--header-offset); }
   .site-header .site-header-inner { height: 48px; }
 }
 
+/* ---------- Full-screen sections ("one section = one screen") ----------
+   --hdr-flow: the space the sticky header takes in the document flow above the hero
+   (its margin-top + height, mirrored from Navbar.tsx: mt-6/sm:mt-8, h 62/70px, short screens mt-2,
+   landscape phones mt 4px + 48px). The hero fills exactly the rest of the first screen.
+   Other sections are at least one screen tall (min-height, never a fixed height: long content grows),
+   with content centered and top padding that clears the floating header, so they align to the
+   viewport top when navigated to (scroll-margin 0). svh = small viewport: mobile browser bars never
+   make sections jump; vh is the fallback. */
+:root { --hdr-flow: 86px; }
+@media (min-width: 640px) { :root { --hdr-flow: 102px; } }
+@media (max-height: 640px) { :root { --hdr-flow: 70px; } }
+@media (max-height: 640px) and (min-width: 640px) { :root { --hdr-flow: 78px; } }
+@media (max-height: 500px) { :root { --hdr-flow: 54px; } }
+
+.screen-hero {
+  min-height: calc(100vh - var(--hdr-flow));
+  min-height: calc(100svh - var(--hdr-flow));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+html section.screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: calc(var(--header-offset) + clamp(8px, 3svh, 40px));
+  padding-bottom: clamp(40px, 7svh, 80px);
+  scroll-margin-top: 0;
+}
+/* Last screen: contact block + footer share one screen; the contact block takes the free space */
+.screen-last {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+html .screen-last > section.screen { min-height: 0; flex: 1 0 auto; }
+/* Landscape phones: content rarely fits one short screen anyway; keep sections compact */
+@media (max-height: 500px) {
+  html section.screen { min-height: 0; padding-top: calc(var(--header-offset) + 8px); padding-bottom: 40px; }
+  .screen-last { min-height: 0; }
+}
+
 /* Liquid fill: ::after of .btn-primary/.btn-glass (::before is the primary's sheen) */
 .btn-liquid {
   --liquid: #B5FF1D;

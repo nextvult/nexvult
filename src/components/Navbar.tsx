@@ -262,7 +262,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (href !== '#home') {
         const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
         const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
-        const offset = margin > 0 ? margin : headerBottom + 16;
+        // Full-screen sections (.screen) pad their own top under the header: align them to the viewport top
+        const offset = el.classList.contains('screen') ? 0 : margin > 0 ? margin : headerBottom + 16;
         top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
       }
       window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
