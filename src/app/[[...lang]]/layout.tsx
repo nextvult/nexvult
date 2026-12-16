@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Golos_Text, Unbounded } from 'next/font/google';
+import { Geist_Mono, Manrope, Onest } from 'next/font/google';
 import { LANGS } from '@/data/content';
 import { SITE_URL } from '@/data/seo';
 import { resolveLang } from './lang';
@@ -9,13 +9,9 @@ import '../transitions.css';
 import '../winter.css';
 
 // One pair covers Latin + Cyrillic for uz/ru/en (no per-language font switching).
-// Body/UI: Golos Text (variable 400–900). Display: Unbounded (variable 200–900); heading weight,
-// tracking and size are tuned in globals.css because Unbounded is a wide face.
-// `subsets` only decides what is preloaded: the generated CSS still contains every subset
-// (cyrillic, latin-ext) behind unicode-range, so /ru downloads cyrillic on demand. Uzbek's
-// o‘/g‘ use U+2018 (and U+02BB where typed), both inside the latin subset.
-const sans = Golos_Text({ subsets: ['latin'], variable: '--font-golos', display: 'swap' });
-const display = Unbounded({ subsets: ['latin'], variable: '--font-unbounded', display: 'swap' });
+// Body/UI: Manrope (variable). Display: Onest (variable).
+const sans = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font-golos', display: 'swap' });
+const display = Onest({ subsets: ['latin', 'cyrillic'], variable: '--font-unbounded', display: 'swap' });
 const mono = Geist_Mono({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-geist-mono',
