@@ -22,12 +22,18 @@ html section[id] { scroll-margin-top: var(--header-offset); }
 @media (max-height: 640px) and (min-width: 640px) { :root { --hdr-flow: 78px; } }
 @media (max-height: 500px) { :root { --hdr-flow: 54px; } }
 
+html {
+  scroll-snap-type: y proximity;
+}
+
 .screen-hero {
   min-height: calc(100vh - var(--hdr-flow));
   min-height: calc(100svh - var(--hdr-flow));
   display: flex;
   flex-direction: column;
   justify-content: center;
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
 }
 html section.screen {
   min-height: 100vh;
@@ -38,6 +44,8 @@ html section.screen {
   padding-top: calc(var(--header-offset) + clamp(8px, 3svh, 40px));
   padding-bottom: clamp(40px, 7svh, 80px);
   scroll-margin-top: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
 }
 /* Last screen: contact block + footer share one screen; the contact block takes the free space */
 .screen-last {
@@ -45,8 +53,10 @@ html section.screen {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
 }
-html .screen-last > section.screen { min-height: 0; flex: 1 0 auto; }
+html .screen-last > section.screen { min-height: 0; flex: 1 0 auto; scroll-snap-align: none; }
 /* Landscape phones: content rarely fits one short screen anyway; keep sections compact */
 @media (max-height: 500px) {
   html section.screen { min-height: 0; padding-top: calc(var(--header-offset) + 8px); padding-bottom: 40px; }
